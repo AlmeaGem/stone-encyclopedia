@@ -55,6 +55,15 @@ assert.match(seventh, /quartz-growth\.svg/);
 assert.match(seventh, /quartz-time\.svg/);
 assert.doesNotMatch(seventh, /\/members\/\?view=store/);
 assert.ok(existsSync(join(root, 'special-stones/07_chapter_quartz.svg')));
+const eighth = read('special-stones/chapter-eight/index.html');
+assert.match(catalog, /chapter-eight\//);
+assert.match(eighth, /美しさは、意志になる/);
+assert.match(eighth, /十四の宝石、十四の美意識/);
+assert.match(eighth, /ピンクダイヤモンド/);
+assert.match(eighth, /レッドスピネル/);
+assert.match(eighth, /パール/);
+assert.equal((eighth.match(/本編の内容を見る/g) || []).length, 1);
+assert.doesNotMatch(eighth, /\/members\/\?view=store/);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);

@@ -643,6 +643,100 @@ export const specialChapters = Object.freeze([
     bonus: '内包と共生の違い、願い別レシピ、希少性と真贋、選択式ミニ診断',
     illustrations: [],
   },
+  {
+    id: 'chapter-eight',
+    number: '08',
+    title: '美しさは、意志になる。魅惑と品格を纏う宝石たち',
+    headline: '誰かに選ばれるためではなく、自分自身の輝きを纏うために。',
+    description:
+      'ピンクダイヤモンド、パール、レッドスピネルを中心に、十四の宝石から美意識・品格・存在感を紐解く特集。',
+    cover: 'special-stones/08_chapter_beauty.jpg',
+    width: 900,
+    height: 1200,
+    price: 150,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['美意識・自己価値', '品格・色気', '表現・カリスマ性'],
+    intro: [
+      '美しい人には、さまざまな表情があります。華やかな色に目を奪われることもあれば、静かな佇まいが心に残ることも。',
+      'ピンクダイヤモンド、パール、レッドスピネル。三つの異なる輝きを入口に、自己価値、品格、表現という美意識を十四の宝石から紐解きます。',
+      '恋愛のためだけではない、あなた自身の魅力を楽しむ特集です。',
+    ],
+    preview: [
+      {
+        name: 'ピンクダイヤモンド',
+        theme: '自己価値',
+        slug: 'pink-diamond',
+      },
+      {
+        name: 'パール',
+        theme: '品格・余韻',
+        slug: 'pearl',
+      },
+      {
+        name: 'レッドスピネル',
+        theme: '意志・表現',
+        slug: 'red-spinel',
+      },
+      {
+        name: 'パパラチアサファイア',
+        theme: '優美・個性',
+        slug: 'padparadscha-sapphire',
+      },
+      {
+        name: 'ピンクトパーズ',
+        theme: '凛とした魅力',
+        slug: 'pink-topaz',
+      },
+      {
+        name: 'ロードライトガーネット',
+        theme: '深み・色気',
+        slug: 'rhodolite-garnet',
+      },
+      {
+        name: 'スペサルティンガーネット',
+        theme: '華やぎ・創造性',
+        slug: 'spessartine',
+      },
+      {
+        name: 'ファイアオパール',
+        theme: '情熱',
+        slug: 'fire-opal',
+      },
+      {
+        name: 'ピーチムーンストーン',
+        theme: '柔らかさ',
+        slug: 'peach-moonstone',
+      },
+      {
+        name: 'クリソベリルキャッツアイ',
+        theme: '集中・存在感',
+        slug: 'chrysoberyl-cats-eye',
+      },
+      {
+        name: 'タンザナイト',
+        theme: '知性・余韻',
+        slug: 'tanzanite',
+      },
+      {
+        name: 'ブルージルコン',
+        theme: '洗練',
+        slug: 'blue-zircon',
+      },
+      {
+        name: 'アレキサンドライト',
+        theme: '多面的な個性',
+        slug: 'alexandrite',
+      },
+      {
+        name: 'アクアマリン',
+        theme: '清潔感・率直さ',
+        slug: 'aquamarine',
+      },
+    ],
+    bonus: '美意識の三石チャート、十四種の比較、願い別レシピと選択式ミニ診断',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 580;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
