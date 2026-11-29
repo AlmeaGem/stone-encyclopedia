@@ -62,11 +62,9 @@ const memberEntry =
             0{i + 1}
           </span>
           <p class="eyebrow">{c.english}</p>
-          <h2>{c.id === 'fortune' ? '占い・スピリチュアル' : c.title}</h2>
+          <h2>{c.title}</h2>
           <p class="collection-description">
-            {c.id === 'fortune'
-              ? '算命学・四柱推命・パワーストーン風水など、さまざまな占いやスピリチュアルコンテンツをご用意します。\n生年月日から守護石を調べる無料コンテンツもご利用いただけます。'
-              : c.description}
+            {c.description}
           </p>
           {c.id === 'fortune' ? (
             <a href={pathTo('fortune/')}>
@@ -83,7 +81,7 @@ const memberEntry =
             <p class="pending">準備中 / COMING SOON</p>
           )}
           {c.status === 'coming-soon' && c.path && (
-            <small>有料結果の提供は準備中です。</small>
+            <small>個別結果の提供は準備中です。</small>
           )}
         </section>
       ))}

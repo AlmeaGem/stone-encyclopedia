@@ -1,4 +1,4 @@
-export const reportPrice = '790円（税込・買い切り）';
+export const reportPrice = '月額580円（税込）会員特典・月3回まで（予定）';
 export const reportFeatures = [
   {
     title: 'おすすめ天然石7選',
@@ -14,7 +14,7 @@ export const reportFeatures = [
     detail: '色・透明度・内包物・形状の見方と取り扱いの注意。',
   },
   {
-    title: 'PDF保存・購入後の再閲覧',
+    title: 'PDF保存・レポートの再閲覧',
     detail: '選定内容を手元に残し、後から読み返せるレポート。',
   },
 ];

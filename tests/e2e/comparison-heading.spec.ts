@@ -8,11 +8,11 @@ test('report comparison phrase stays together at the requested widths', async ({
     await page.goto('/diagnosis/');
     const heading = page.locator('#service-comparison-title');
     await expect(heading).toHaveText(
-      '無料でできること・790円で受け取れること',
+      '無料でできること・会員特典でできること',
       { useInnerText: true },
     );
     const phrase = heading.locator('.comparison-phrase');
-    await expect(phrase).toHaveText('790円で受け取れること');
+    await expect(phrase).toHaveText('会員特典でできること');
     const bounds = await phrase.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
