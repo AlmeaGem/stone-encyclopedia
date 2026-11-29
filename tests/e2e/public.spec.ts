@@ -229,13 +229,13 @@ test('questions enforce required choices and two sub-wishes but never reveal or 
   await expect(page.locator('.free-completion li')).toHaveCount(3);
   await expect(page.locator('#diagnosis-offer')).toBeHidden();
   await expect(page.locator('.report-boundary h2')).toHaveText(
-    'ここから先は月額会員特典です',
+    'ここから先は有料です',
   );
   await expect(page.locator('.report-boundary')).toContainText(
-    '月額580円（税込）会員特典・月3回まで（予定）',
+    '790円（税込・買い切り）',
   );
   await expect(page.locator('.report-boundary')).toContainText(
-    'PDF保存・レポートの再閲覧',
+    'PDF保存・購入後の再閲覧',
   );
   expect(sends).toBe(0);
   await page.screenshot({
@@ -376,7 +376,7 @@ test('home offers general wish search, real editorial destinations and an honest
     expect((await request.get(href!)).status()).toBe(200);
   }
   await expect(page.locator('.report-offer')).toContainText('販売準備中');
-  await expect(page.locator('.report-price').first()).toContainText('580');
+  await expect(page.locator('.report-price').first()).toContainText('790');
   await expect(page.locator('.report-offer .button')).toHaveText(
     '無料の質問を確認する →',
   );
@@ -617,7 +617,7 @@ test('free and planned paid services are explicit before answering, with no purc
   const fortune = page.locator('.entry-actions a[href="/fortune/"]');
   await expect(fortune).toHaveCount(1);
   await expect(fortune).toContainText('占い・四柱推命');
-  await expect(page.locator('.report-offer')).toContainText('580円');
+  await expect(page.locator('.report-offer')).toContainText('790円');
   await expect(
     page.locator('.report-offer a[href="/diagnosis/"]'),
   ).toBeVisible();
@@ -633,7 +633,7 @@ test('free and planned paid services are explicit before answering, with no purc
     '質問への回答は無料です',
   );
   await expect(page.locator('.diagnosis-pricing')).toContainText(
-    '月額580円（税込）',
+    '790円（税込）',
   );
   expect(
     (await page.locator('.diagnosis-pricing').boundingBox())!.y,
