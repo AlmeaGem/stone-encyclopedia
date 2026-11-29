@@ -7,10 +7,9 @@ test('report comparison phrase stays together at the requested widths', async ({
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/diagnosis/');
     const heading = page.locator('#service-comparison-title');
-    await expect(heading).toHaveText(
-      '無料でできること・会員特典でできること',
-      { useInnerText: true },
-    );
+    await expect(heading).toHaveText('無料でできること・会員特典でできること', {
+      useInnerText: true,
+    });
     const phrase = heading.locator('.comparison-phrase');
     await expect(phrase).toHaveText('会員特典でできること');
     const bounds = await phrase.evaluate((element) => {
