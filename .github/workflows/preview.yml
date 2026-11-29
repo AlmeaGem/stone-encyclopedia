@@ -100,3 +100,25 @@ jobs:
             esac
             echo "Public artwork OK: $name"
           done
+      - name: Verify standalone diagnosis pricing on the public domain
+        if: ${{ vars.ALMEAGEM_DOMAIN_LAUNCH == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for page in diagnosis/ sample-report/ premium/; do
+            matched=false
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://almeagem.com/${page}?v=${GITHUB_SHA}-${attempt}" -o /tmp/diagnosis-public.html &&
+                grep -Fq '790' /tmp/diagnosis-public.html &&
+                ! grep -Eq '月3回|会員特典として月' /tmp/diagnosis-public.html; then
+                matched=true
+                break
+              fi
+              sleep 5
+            done
+            if [ "$matched" != true ]; then
+              echo "Public diagnosis pricing mismatch: $page" >&2
+              exit 1
+            fi
+            echo "Public standalone pricing OK: $page"
+          done

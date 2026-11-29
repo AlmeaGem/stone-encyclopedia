@@ -312,3 +312,17 @@ for (const name of chapterSevenFinalAssets) {
 if (chapterSevenHtml.includes('画像準備中'))
   throw Error('Chapter seven still contains an image placeholder');
 console.log('Chapter seven: all 22 dedicated artwork files decode OK');
+
+// The standalone diagnosis must not be advertised as a membership benefit.
+for (const page of [
+  'index',
+  'diagnosis/index',
+  'sample-report/index',
+  'premium/index',
+]) {
+  const html = await readFile('dist/' + page + '.html', 'utf8');
+  if (!html.includes('790'))
+    throw Error('Missing standalone diagnosis price: ' + page);
+  if (html.includes('月3回') || html.includes('会員特典として月'))
+    throw Error('Retired diagnosis membership copy: ' + page);
+}
