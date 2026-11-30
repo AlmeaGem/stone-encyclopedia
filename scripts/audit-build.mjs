@@ -326,3 +326,45 @@ for (const page of [
   if (html.includes('月3回') || html.includes('会員特典として月'))
     throw Error('Retired diagnosis membership copy: ' + page);
 }
+
+// Chapter eight: never ship incomplete artwork or broken image references.
+const chapterEightHtml = await readFile(
+  'dist/special-stones/chapter-eight/index.html',
+  'utf8',
+);
+const chapterEightAssets = [
+  '08_chapter_beauty.jpg',
+  'ch8-alexandrite.png',
+  'ch8-blue-zircon.png',
+  'ch8-chrysoberyl-cats-eye.png',
+  'ch8-fire-opal.png',
+  'ch8-padparadscha-sapphire.png',
+  'ch8-peach-moonstone.png',
+  'ch8-pink-diamond.png',
+  'ch8-pink-topaz.png',
+  'ch8-red-spinel.png',
+  'ch8-rhodolite-garnet.png',
+];
+for (const name of chapterEightAssets) {
+  const path = 'special-stones/' + name;
+  if (!chapterEightHtml.includes(path))
+    throw Error('Chapter eight image reference missing: ' + name);
+  const bytes = await readFile('dist/' + path);
+  const metadata = await sharp(bytes).metadata();
+  const cover = name.endsWith('.jpg');
+  if (
+    metadata.format !== (cover ? 'jpeg' : 'png') ||
+    !metadata.width ||
+    !metadata.height ||
+    (cover
+      ? metadata.width !== 900 || metadata.height !== 1200
+      : metadata.width !== metadata.height || metadata.width < 512)
+  )
+    throw Error('Invalid chapter eight image: ' + name);
+  await sharp(bytes).raw().toBuffer();
+  if (cover && !chapterSevenCatalog.includes(path))
+    throw Error('Chapter eight catalog cover reference missing');
+}
+if (/画像準備中|表紙準備中/.test(chapterEightHtml))
+  throw Error('Chapter eight artwork is incomplete');
+console.log('Chapter eight: all dedicated artwork files decode OK');
