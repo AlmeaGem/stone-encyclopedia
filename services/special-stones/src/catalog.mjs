@@ -833,6 +833,101 @@ export const specialChapters = Object.freeze([
       '六つの財運、緑の宝石比較、十四の組み合わせ、仕事の場面別コーディネートとミニ診断',
     illustrations: [],
   },
+  {
+    id: 'chapter-ten',
+    number: '10',
+    title: '光の向こうに、もうひとつの世界。直感と覚醒を象徴する石たち',
+    headline: '静けさの中に、まだ知らない光がある。',
+    description:
+      'ペタライト、アポフィライト、セレスタイトを中心に、十四の石の光と造形、直感・内省・覚醒の象徴を紐解く特集。',
+    cover: 'special-stones/10_chapter_inner_light.jpg',
+    width: 900,
+    height: 1200,
+    price: 180,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['直感・内省', '精神性・調和', '光・結晶美'],
+    intro: [
+      '透明な結晶の奥に、静かな光が宿る。淡い空色、白い羽のような結晶、角度によって現れる青紫の輝き。',
+      '光と形の違いを知るほど、天然石にはまだ見たことのない表情があることに気づきます。',
+      '十四の石を巡り、直感や内省を象徴する物語と、自分だけの結晶コレクションを楽しみましょう。',
+    ],
+    preview: [
+      {
+        name: 'ペタライト',
+        theme: '静寂・内省',
+        slug: 'petalite',
+      },
+      {
+        name: 'アポフィライト',
+        theme: '観察・新しい視点',
+        slug: 'apophyllite',
+      },
+      {
+        name: 'セレスタイト',
+        theme: '静けさ・調和',
+        slug: 'celestite',
+      },
+      {
+        name: 'ダンビュライト',
+        theme: '澄んだ視点',
+        slug: 'danburite',
+      },
+      {
+        name: 'フェナカイト',
+        theme: '集中・探究',
+        slug: 'phenakite',
+      },
+      {
+        name: 'アゼツライト',
+        theme: '物語と事実',
+        slug: 'azeztulite',
+      },
+      {
+        name: 'セレナイト',
+        theme: '白い光・余韻',
+        slug: 'selenite',
+      },
+      {
+        name: 'スコレサイト',
+        theme: '繊細さ・余白',
+        slug: 'scolecite',
+      },
+      {
+        name: 'スティルバイト',
+        theme: '調和・柔らかさ',
+        slug: 'stilbite',
+      },
+      {
+        name: 'アメジスト',
+        theme: '内省・静けさ',
+        slug: 'amethyst',
+      },
+      {
+        name: 'パープルフローライト',
+        theme: '思考の整理',
+        slug: 'purple-fluorite',
+      },
+      {
+        name: 'レピドライト',
+        theme: '変化・調和',
+        slug: 'lepidolite',
+      },
+      {
+        name: 'ラブラドライト',
+        theme: '直感・発見',
+        slug: 'labradorite',
+      },
+      {
+        name: 'アイオライト',
+        theme: '複数の視点',
+        slug: 'iolite',
+      },
+    ],
+    bonus:
+      '六つの精神的テーマ、光と結晶の比較、十四の組み合わせ、ウィッシュリストとミニ診断',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
