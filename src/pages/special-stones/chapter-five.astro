@@ -151,7 +151,7 @@ const galleryGroups = [
           <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
           <div class="gem-grid">
         {gems.slice(from, to).map((g) => (
-          <article>
+          <article data-preview-gem={g.slug}>
             {(g.slug === 'herkimer-diamond' && herkimerReady) ||
             g.slug === 'libyan-glass' ? (
               <div class="gem-visual">

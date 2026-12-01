@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { specialChapters } from '../src/catalog.mjs';
 const root = 'dist';
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const index = read('index.html'),
@@ -47,6 +48,16 @@ for (const slug of ['one', 'two', 'three', 'four', 'five', 'six', 'seven']) {
   assert.match(html, /180円/);
   assert.match(html, /620円/);
   assert.doesNotMatch(html, /(?:150|580)円/);
+}
+// Keep all original gallery entries and the new editorial panels in each refreshed preview.
+for (const chapter of specialChapters.slice(0, 6)) {
+  const html = read('special-stones/' + chapter.id + '/index.html');
+  assert.match(html, /chapter-editorial/);
+  assert.match(html, /editorial-group-title/);
+  assert.doesNotMatch(html, /画像準備中/);
+  const rendered = Array.from(html.matchAll(/data-preview-gem="([^"]+)"/g), (m) => m[1]);
+  assert.deepEqual(rendered.sort(), chapter.preview.map((g) => g.slug).sort());
+  assert.doesNotMatch(html, /\/members\/\?view=store/);
 }
 const seventh = read('special-stones/chapter-seven/index.html');
 assert.match(catalog, /chapter-seven\//);

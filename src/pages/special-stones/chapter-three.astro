@@ -135,7 +135,7 @@ const galleryGroups = [
           <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
           <div class="gem-grid">
         {gems.filter((g) => g.stone && !g.photo).slice(from, to).map((g) => (
-            <article>
+            <article data-preview-gem={g.slug}>
               {g.stone && (
                 <div class="gem-visual">
                   <Visual stone={g.stone} />
@@ -158,7 +158,7 @@ const galleryGroups = [
           {gems
             .filter((g) => g.photo)
             .map((g) => (
-              <article>
+              <article data-preview-gem={g.slug}>
                 <figure class="rutile-photo">
                   <img
                     src={pathTo(g.photo)}
