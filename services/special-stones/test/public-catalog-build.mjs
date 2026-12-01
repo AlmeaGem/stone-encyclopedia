@@ -93,7 +93,7 @@ assert.match(ninth, /180円/);
 assert.match(ninth, /620円/);
 assert.doesNotMatch(ninth, /(?:150|580)円/);
 assert.doesNotMatch(ninth, /\/members\/\?view=store/);
-for (const chapter of specialChapters.slice(0, 9)) {
+for (const chapter of specialChapters) {
   const html = read('special-stones/' + chapter.id + '/index.html');
   assert.match(html, /id="chapter-gallery"/);
   assert.match(html, /登場する宝石を見る/);
@@ -110,6 +110,17 @@ for (const chapter of specialChapters.slice(0, 9)) {
   );
   assert.doesNotMatch(html, /\/members\/\?view=store/);
 }
+const tenth = read('special-stones/chapter-ten/index.html');
+assert.match(catalog, /chapter-ten\//);
+assert.match(tenth, /十二の宝石、内なる光/);
+assert.match(tenth, /フェナカイト/);
+assert.match(tenth, /ペタライト/);
+assert.doesNotMatch(tenth, /画像準備中|表紙準備中/);
+assert.equal(
+  Array.from(tenth.matchAll(/data-preview-gem="([^"]+)"/g)).length,
+  12,
+);
+assert.ok(existsSync(join(root, 'special-stones/10_chapter_awakening.jpg')));
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
