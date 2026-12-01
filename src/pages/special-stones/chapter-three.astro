@@ -4,6 +4,7 @@ import { pathTo, launched, canonical } from '../../lib/urls';
 import { chapterById } from '../../../services/special-stones/src/catalog.mjs';
 import { stones } from '../../lib/content';
 import Visual from '../../components/Visual.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
 const chapter = chapterById('chapter-three')!;
 const rutilePhotos: Record<string, string> = {
   'platinum-rutilated-quartz': 'special-stones/platinum-rutile.webp',
@@ -33,7 +34,53 @@ const features = [
   ['04', '本物を選ぶために', '内包物・処理・品質とお手入れ。'],
   ['05', '願い別ブレスレットレシピ', '仕事・金運・転機・守護の組み合わせ。'],
   ['06', '選択式ミニ診断', '今の願いに寄り添う十種類の石から。'],
+  ['07', '黄金色の光を楽しむ', '針水晶と透明な宝石、それぞれの個性。'],
+  ['08', '豊かさのテーマを選ぶ', '好機・成功・守護、願いの違いを整理。'],
 ];
+const editorial = {
+  "label": "THE GOLDEN ATELIER",
+  "heading": "黄金色の宝石を、もっと深く知る。",
+  "intro": "金色の針を宿す水晶、端正な宝石の光、太陽を思わせる輝き。同じ黄金色でも、光の質と石に重ねられる象徴は異なります。",
+  "tone": [
+    "#8b7043",
+    "#d9c59d",
+    "#faf3df",
+    "#f4ead4",
+    "#e9e3d7"
+  ],
+  "cards": [
+    [
+      "GOLDEN NEEDLES",
+      "針水晶の造形美",
+      "針の太さや密度、透明感、配置に注目すると、同じルチルクォーツでも表情が違います。五つのタイプを見比べる特集へ。"
+    ],
+    [
+      "IMPERIAL LIGHT",
+      "帝王の名を冠する宝石",
+      "インペリアルトパーズの温かな色彩とカットの輝き。黄金色の水晶とは異なる美しさを楽しめます。"
+    ],
+    [
+      "PROSPERITY",
+      "願いに合わせて石を選ぶ",
+      "好機・仕事・繁栄・守護という異なるテーマ。本編では、石の個性を比較し、願いに合わせた組み合わせを紹介します。"
+    ]
+  ]
+};
+const galleryGroups = [
+  [
+    "01",
+    "繁栄を象徴する黄金の三石",
+    0,
+    3
+  ],
+  [
+    "02",
+    "豊かさを支える三つの輝き",
+    3,
+    6
+  ]
+] as const;
+
 ---
 
 <Page
@@ -83,10 +130,11 @@ const features = [
       <p class="overline">THE GOLDEN STONES</p>
       <h2>黄金の石、十の物語</h2>
       <p class="gallery-note">掲載画像は石の特徴を表現したイメージです。</p>
-      <div class="gem-grid">
-        {gems
-          .filter((g) => g.stone)
-          .map((g) => (
+      {galleryGroups.map(([number, title, from, to]) => (
+        <section class="editorial-gem-group">
+          <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
+          <div class="gem-grid">
+        {gems.filter((g) => g.stone && !g.photo).slice(from, to).map((g) => (
             <article>
               {g.stone && (
                 <div class="gem-visual">
@@ -101,6 +149,8 @@ const features = [
             </article>
           ))}
       </div>
+        </section>
+      ))}
       <div class="rutile-preview">
         <p class="overline">THE WORLD OF RUTILE</p>
         <h2>さらに、四つの針水晶へ</h2>
@@ -129,6 +179,7 @@ const features = [
         本編の内容を見る ↓
       </a>
     </section>
+    <ChapterEditorial {...editorial} />
     <section class="golden-features" id="golden-contents">
       <p class="overline">INSIDE THE CHAPTER</p>
       <h2>豊かさへの鍵を、もっと深く。</h2>
@@ -604,5 +655,20 @@ const features = [
     .rutile-photo {
       max-width: 92px;
     }
+  }
+  .editorial-gem-group { margin: 22px 0; text-align: left; }
+  .editorial-group-title { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 0 0 10px; background: #faf3df; color: #8b7043; font: 500 15px/1.6 'Shippori Mincho', serif; border-radius: 7px; }
+  .editorial-gem-group:nth-of-type(2) .editorial-group-title { background: #f4ead4; }
+  .editorial-gem-group:nth-of-type(3) .editorial-group-title { background: #e9e3d7; }
+  .editorial-gem-group:nth-of-type(4) .editorial-group-title { background: #f4ead4; }
+  .editorial-gem-group .gem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .editorial-gem-group:first-of-type .gem-visual { max-width: 180px; }
+  .feature-grid article:nth-child(3n + 2) { background: #f4ead4; }
+  .feature-grid article:nth-child(3n) { background: #e9e3d7; }
+  @media (max-width: 640px) {
+    .editorial-gem-group .gem-grid,
+    .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editorial-gem-group:first-of-type .gem-visual { max-width: 116px; }
   }
 </style>

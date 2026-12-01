@@ -6,6 +6,7 @@ import { pathTo, launched, canonical } from '../../lib/urls';
 import { chapterById } from '../../../services/special-stones/src/catalog.mjs';
 import { stones } from '../../lib/content';
 import Visual from '../../components/Visual.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
 const chapter = chapterById('chapter-four')!;
 const spinelReady = existsSync(
   resolve('public/special-stones/pink-spinel.png'),
@@ -31,7 +32,65 @@ const features = [
   ['04', '願い別ブレスレットレシピ', 'ときめき・魅力・誠実な愛の組み合わせ。'],
   ['05', '似た宝石の違いと選び方', '色・鉱物・処理・お手入れ。'],
   ['06', 'なりたい女性像から選ぶ診断', '今の自分に寄り添う組み合わせ。'],
+  ['07', 'ピンク系宝石の色彩比較', '鮮やかな赤紫から淡桃色、光沢の違いまで。'],
+  ['08', '愛される自分のために', '自分の価値と対等な関係を大切にする視点。'],
 ];
+const editorial = {
+  "label": "THE ART OF ATTRACTION",
+  "heading": "愛することも、愛されることも。",
+  "intro": "同じピンクでも、濃密な赤紫、澄んだ淡桃色、柔らかな光沢では印象が変わります。宝石の色を楽しみながら、どんな恋や自分を大切にしたいかを考えます。",
+  "tone": [
+    "#965d70",
+    "#e5c5ca",
+    "#f9e9ec",
+    "#f5e0e5",
+    "#f3e8df"
+  ],
+  "cards": [
+    [
+      "PASSION",
+      "忘れられない色彩",
+      "ルベライトやピンクスピネルの鮮やかな輝き。華やかな色は、自分の魅力を楽しむ装いのアクセントにもなります。"
+    ],
+    [
+      "TENDERNESS",
+      "優しさと自分らしさ",
+      "モルガナイト、ローズクォーツなどの柔らかな色彩。愛情だけでなく、自分の気持ちや価値を大切にするというテーマも見つめます。"
+    ],
+    [
+      "LOVE STORY",
+      "恋の段階で変わる石選び",
+      "出会い、関係を育てる時期、交際や結婚。恋愛の四段階と、なりたい女性像に合わせた組み合わせが本編の読みどころです。"
+    ]
+  ]
+};
+const galleryGroups = [
+  [
+    "01",
+    "魅惑を纏う三大ピンクストーン",
+    0,
+    3
+  ],
+  [
+    "02",
+    "ときめきと優美さを象徴する石",
+    3,
+    6
+  ],
+  [
+    "03",
+    "愛を育てる、柔らかな色彩",
+    6,
+    9
+  ],
+  [
+    "04",
+    "自分らしい愛と個性の輝き",
+    9,
+    12
+  ]
+] as const;
+
 ---
 
 <Page
@@ -84,8 +143,11 @@ const features = [
       <p class="overline">THE JEWELS OF LOVE</p>
       <h2>十二の石、十二の愛の物語</h2>
       <p class="image-note">掲載画像は石の特徴を表現したイメージです。</p>
-      <div class="gem-grid">
-        {gems.map((g) => (
+      {galleryGroups.map(([number, title, from, to]) => (
+        <section class="editorial-gem-group">
+          <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
+          <div class="gem-grid">
+        {gems.slice(from, to).map((g) => (
           <article>
             {g.slug === 'pink-spinel' && spinelReady ? (
               <div class="gem-visual">
@@ -114,6 +176,8 @@ const features = [
           </article>
         ))}
       </div>
+        </section>
+      ))}
       <a class="gallery-more" href="#rose-contents">
         本編の内容を見る ↓
       </a>
@@ -125,6 +189,7 @@ const features = [
         出会う前、恋愛初期、交際、結婚。恋の段階によって変わる願いと、自分を大切にする石選びを特集します。
       </p>
     </aside>
+    <ChapterEditorial {...editorial} />
     <section class="rose-features" id="rose-contents">
       <p class="overline">INSIDE THE CHAPTER</p>
       <h2>望む恋と、なりたい自分へ。</h2>
@@ -623,5 +688,20 @@ const features = [
   .gallery-more:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+  }
+  .editorial-gem-group { margin: 22px 0; text-align: left; }
+  .editorial-group-title { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 0 0 10px; background: #f9e9ec; color: #965d70; font: 500 15px/1.6 'Shippori Mincho', serif; border-radius: 7px; }
+  .editorial-gem-group:nth-of-type(2) .editorial-group-title { background: #f5e0e5; }
+  .editorial-gem-group:nth-of-type(3) .editorial-group-title { background: #f3e8df; }
+  .editorial-gem-group:nth-of-type(4) .editorial-group-title { background: #f5e0e5; }
+  .editorial-gem-group .gem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .editorial-gem-group:first-of-type .gem-visual { max-width: 180px; }
+  .feature-grid article:nth-child(3n + 2) { background: #f5e0e5; }
+  .feature-grid article:nth-child(3n) { background: #f3e8df; }
+  @media (max-width: 640px) {
+    .editorial-gem-group .gem-grid,
+    .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editorial-gem-group:first-of-type .gem-visual { max-width: 116px; }
   }
 </style>

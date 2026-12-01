@@ -1,0 +1,143 @@
+---
+interface Props {
+  label: string;
+  heading: string;
+  intro: string;
+  tone: string[];
+  cards: string[][];
+}
+const { label, heading, intro, tone, cards } = Astro.props;
+---
+
+<aside
+  class="chapter-editorial"
+  style={`--accent:${tone[0]};--line:${tone[1]};--wash:${tone[2]};--second:${tone[3]};--third:${tone[4]}`}
+>
+  <div class="ornament" aria-hidden="true">
+    <span></span>
+    <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+      <path d="M20 3 35 15 20 37 5 15Z M5 15H35 M12 15 20 37 28 15 20 3Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+    </svg>
+    <span></span>
+  </div>
+  <p class="editorial-label">{label}</p>
+  <h2>{heading}</h2>
+  <p class="editorial-intro">{intro}</p>
+  <div class="editorial-cards">
+    {cards.map(([english, title, copy], index) => (
+      <article>
+        <svg class="detail-motif" viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+          {index === 0 ? (
+            <path d="M24 5 41 18 24 43 7 18Z M7 18H41 M15 18 24 43 33 18 24 5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          ) : index === 1 ? (
+            <g stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-35 24 24)"/><path d="M24 12V36M12 24H36"/></g>
+          ) : (
+            <path d="M24 4 27 18 41 24 27 29 24 44 21 29 7 24 21 18Z M38 5V15M33 10H43" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          )}
+        </svg>
+        <p class="card-label">{english}</p>
+        <h3>{title}</h3>
+        <p>{copy}</p>
+      </article>
+    ))}
+  </div>
+  <p class="editorial-end">✧　宝石の物語を、もっと深く。　✧</p>
+</aside>
+
+<style>
+  .chapter-editorial {
+    margin: 34px 0;
+    padding: 28px 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(130deg, var(--wash), #fffdf9, var(--third));
+    text-align: center;
+    color: var(--accent);
+  }
+  .ornament {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .ornament span {
+    width: 58px;
+    height: 1px;
+    background: var(--line);
+  }
+  .editorial-label,
+  .card-label {
+    font: 11px/1.6 Georgia, serif;
+    letter-spacing: 0.13em;
+    color: var(--accent);
+  }
+  h2,
+  h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: clamp(20px, 3vw, 25px);
+    margin: 8px 0 12px;
+  }
+  .editorial-intro {
+    max-width: 680px;
+    margin: 0 auto 24px;
+    color: #504744;
+    font-size: 15px;
+    line-height: 1.95;
+  }
+  .editorial-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .editorial-cards article {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fffdf9;
+    padding: 16px 14px;
+  }
+  .editorial-cards article:nth-child(2) {
+    background: var(--second);
+  }
+  .editorial-cards article:nth-child(3) {
+    background: var(--third);
+  }
+  .detail-motif {
+    color: var(--accent);
+    display: block;
+    margin: 0 auto 8px;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 8px 0;
+  }
+  .editorial-cards article > p:not(.card-label) {
+    font-size: 13px;
+    line-height: 1.85;
+    color: #504744;
+    text-align: left;
+    margin: 0;
+  }
+  .editorial-end {
+    margin: 22px 0 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 640px) {
+    .chapter-editorial {
+      padding: 22px 14px;
+    }
+    .editorial-cards {
+      grid-template-columns: 1fr;
+    }
+    .editorial-cards article {
+      padding: 15px;
+    }
+  }
+</style>
