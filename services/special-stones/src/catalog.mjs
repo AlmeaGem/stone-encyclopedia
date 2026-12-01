@@ -747,7 +747,8 @@ for (const c of specialChapters) {
   if (
     ids.has(c.id) ||
     !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.id) ||
-    (!Number.isSafeInteger(c.price) || c.price < 180) ||
+    !Number.isSafeInteger(c.price) ||
+    c.price < 180 ||
     !c.title ||
     !c.intro.length ||
     !c.cover.startsWith('special-stones/') ||
