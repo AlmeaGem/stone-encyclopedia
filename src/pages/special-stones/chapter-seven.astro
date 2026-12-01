@@ -1,5 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathTo, launched, canonical } from '../../lib/urls';
@@ -133,7 +135,39 @@ const features = [
   ['06', '五つの鑑賞カテゴリー', '成長・内包・光彩・自然の歳月。'],
   ['07', '願いと景観の早見表', '成長・繁栄・再生・調和。'],
   ['08', '内側に眠る可能性', '選択式ミニ診断。'],
+  ['09', '水晶の三石チャート', '成長・導き・結実という三つの視点。'],
+  ['10', 'お手入れと保管', '美しい内包景観を長く楽しむために。'],
 ];
+const editorial = {
+  "label": "THE ART OF INCLUSION",
+  "heading": "透明な結晶に、自然の美術館を見つける。",
+  "intro": "青い花房、金属の結晶、山影、虹彩。水晶の内部に残された自然の意匠を、五つの鑑賞カテゴリーから訪ねます。",
+  "tone": [
+    "#6b667c",
+    "#d7cddd",
+    "#f2edf6",
+    "#e8e5f2",
+    "#e3edf0"
+  ],
+  "cards": [
+    [
+      "INNER LANDSCAPE",
+      "異質なものが織りなす景観",
+      "共生や内包物、結晶の成長痕跡。透明な石の内部にも一粒ずつ異なる世界が広がります。"
+    ],
+    [
+      "RARE FORMS",
+      "光と成長が描く稀有な姿",
+      "光芒と虹彩、放射状の模様、王笏のような結晶形態。その造形の違いを知る楽しみ。"
+    ],
+    [
+      "COLLECTOR'S NOTE",
+      "次に迎えたい水晶",
+      "内包物の配置、透明感、処理や鑑別の着眼点から、自分だけの水晶コレクションを考えます。"
+    ]
+  ]
+};
+
 ---
 
 <Page
@@ -141,7 +175,7 @@ const features = [
   description={chapter.description}
   path="special-stones/chapter-seven/"
 >
-  <article class="rose wrap">
+  <article class="rose wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -172,10 +206,8 @@ const features = [
         <p class="hero-promise">
           鉱物の共生、成長の記憶、光の妙を読み解きます。
         </p>
-        <p class="meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="hero-contents-link" href="#rose-contents">
-          無料で内容を見る ↓
-        </a>
+        <p class="meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
+        <a class="hero-contents-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
       </div>
     </header>
     <div class="rose-copy">
@@ -183,7 +215,7 @@ const features = [
         <p>{p}</p>
       ))}
     </div>
-    <section class="rose-gems">
+    <section class="rose-gems" id="chapter-gallery">
       <p class="overline">THE INNER LANDSCAPE</p>
       <h2>二十七の水晶、二十七の造形</h2>
       <p class="image-note">掲載画像は石の特徴を表現したイメージです。</p>
@@ -234,28 +266,15 @@ const features = [
           </div>
         </section>
       ))}
-      <a class="gem-more" href="#rose-contents">
-        本編の内容を見る ↓
-      </a>
+      <a class="gem-more chapter-gallery-cta" href="#rose-contents">本編の内容を見る ↓</a>
     </section>
-    <aside class="love-editorial">
-      <p class="overline">THE ART OF INCLUSION</p>
-      <h2>異質なものが織りなす、唯一の景観。</h2>
-      <p>
-        青い花房、金属の結晶、山影。透明な水晶の内部に残された自然の意匠を訪ねます。
-      </p>
-    </aside>
-    <aside class="love-editorial breakthrough">
-      <p class="overline">RARE FORMS</p>
-      <h2>光と成長が描く、稀有な姿。</h2>
-      <p>光学的な景観や特殊な結晶形態にも焦点を当てます。</p>
-    </aside>
+    <ChapterEditorial {...editorial} />
     <section class="rose-features" id="rose-contents">
       <p class="overline">INSIDE THE CHAPTER</p>
       <h2>透明なる世界の、その先へ。</h2>
       <div class="feature-grid">
         {features.map(([n, t, d]) => (
-          <article
+          <article data-feature={n}
             class:list={[
               { 'feature-spotlight': n === '06' || n === '07' || n === '08' },
             ]}
@@ -295,7 +314,7 @@ const features = [
       </div>
       {!sales && (
         <p class="release-note">
-          本編は販売準備中です。無料紹介をお楽しみください。
+          本編の販売は準備中です。
         </p>
       )}
       {membersEnabled && (
@@ -307,9 +326,7 @@ const features = [
     <p class="fine">
       石の意味は伝承と象徴的解釈です。願望の成就を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 <style>

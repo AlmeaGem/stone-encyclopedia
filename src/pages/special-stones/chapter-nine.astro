@@ -1,5 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathTo, launched, canonical } from '../../lib/urls';
@@ -60,6 +62,36 @@ const membersEnabled =
     import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
   new URL(canonical()).origin === 'https://almeagem.com' &&
   import.meta.env.BASE_URL === '/';
+const editorial = {
+  "label": "THE ART OF PROSPERITY",
+  "heading": "黄金と深緑、豊かさを象徴する色。",
+  "intro": "翡翠の艶、ツァボライトの鮮緑、デマントイドの虹色のきらめき。宝石の色や光を見比べながら、財運を六つの方向から考える特集です。",
+  "tone": [
+    "#315540",
+    "#bda375",
+    "#e6eee1",
+    "#f4ebd6",
+    "#e5edf0"
+  ],
+  "cards": [
+    [
+      "IMPERIAL GREEN",
+      "受け継ぎたい緑",
+      "翡翠と緑色ガーネットの異なる光や質感。自分好みの緑を見つけます。"
+    ],
+    [
+      "GOLDEN LIGHT",
+      "黄金を纏う日",
+      "イエローサファイアやルチルの黄金色を、宝石学的な特徴と装いの両面から楽しみます。"
+    ],
+    [
+      "ROYAL BLUE",
+      "信用を象徴する青",
+      "深い青や緑、黄金色の組み合わせ。仕事の場面別コーディネートを本編で紹介します。"
+    ]
+  ]
+};
+
 ---
 
 <Page
@@ -67,7 +99,7 @@ const membersEnabled =
   description={chapter.description}
   path="special-stones/chapter-nine/"
 >
-  <article class="prosperity wrap">
+  <article class="prosperity wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -96,10 +128,8 @@ const membersEnabled =
         </h1>
         <p class="lead">{chapter.headline}</p>
         <p>富を迎えるだけではない、長く育てるための宝石。</p>
-        <p class="small">無料紹介 · 本編{chapter.price}円（税込・買い切り）</p>
-        <a class="button-link" href="#prosperity-contents">
-          無料で内容を見る ↓
-        </a>
+        <p class="small">特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）</p>
+        <a class="button-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
       </div>
     </header>
     <div class="intro">
@@ -107,7 +137,7 @@ const membersEnabled =
         <p>{p}</p>
       ))}
     </div>
-    <section class="collection">
+    <section class="collection" id="chapter-gallery">
       <p class="overline">THE PROSPERITY COLLECTION</p>
       <h2>十四の宝石、六つの繁栄</h2>
       <p>黄金、深緑、群青。豊かさを象徴する色と光を楽しむ。</p>
@@ -139,26 +169,15 @@ const membersEnabled =
           </div>
         </section>
       ))}
-      <a class="button-link" href="#prosperity-contents">
-        本編の内容を見る ↓
-      </a>
+      <a class="button-link chapter-gallery-cta" href="#prosperity-contents">本編の内容を見る ↓</a>
     </section>
-    <aside class="editorial">
-      <p class="overline">THE ART OF PROSPERITY</p>
-      <h2>次に迎えるなら、どの宝石？</h2>
-      <p>
-        翡翠の艶、ツァボライトの鮮緑、デマントイドの虹色のきらめき。緑の宝石にもさまざまな表情があります。
-      </p>
-      <p>
-        本編では、財運を六つの方向から考え、宝石の色や品質、仕事の場面に合わせた組み合わせを紹介します。
-      </p>
-    </aside>
+    <ChapterEditorial {...editorial} />
     <section class="features" id="prosperity-contents">
       <p class="overline">INSIDE THE CHAPTER</p>
       <h2>宝石好きのための、特別な十の物語</h2>
       <div class="feature-grid">
         {features.map(([number, title, copy]) => (
-          <article>
+          <article data-feature={number}>
             <span>{number}</span>
             <h3>{title}</h3>
             <p>{copy}</p>
@@ -183,7 +202,7 @@ const membersEnabled =
           <small>税込・対象記事読み放題・自動更新</small>
         </div>
       </div>
-      <p class="small">本編は販売準備中です。無料紹介をお楽しみください。</p>
+      <p class="small">本編の販売は準備中です。</p>
       {membersEnabled && (
         <a class="button-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →
@@ -193,9 +212,7 @@ const membersEnabled =
     <p class="small">
       宝石の意味は伝承や象徴的解釈です。収入増加・投資利益・事業の成功を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 

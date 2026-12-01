@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
 import { pathTo, launched, canonical } from '../../lib/urls';
 import { chapterById } from '../../../services/special-stones/src/catalog.mjs';
 import { stones } from '../../lib/content';
@@ -36,6 +37,8 @@ const features = [
   ['06', '選択式ミニ診断', '今の願いに寄り添う十種類の石から。'],
   ['07', '黄金色の光を楽しむ', '針水晶と透明な宝石、それぞれの個性。'],
   ['08', '豊かさのテーマを選ぶ', '好機・成功・守護、願いの違いを整理。'],
+  ['09', '十石の比較早見表', 'それぞれの象徴と個性をひと目で。'],
+  ['10', '豊かさの四つの扉', '異なる願いから繁栄のテーマを考える。'],
 ];
 const editorial = {
   label: 'THE GOLDEN ATELIER',
@@ -72,7 +75,7 @@ const galleryGroups = [
   description={chapter.description}
   path="special-stones/chapter-three/"
 >
-  <article class="golden wrap">
+  <article class="golden wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -99,10 +102,8 @@ const galleryGroups = [
           <br />
           黄金の輝きに、未来への願いを。
         </p>
-        <p class="meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="hero-contents-link" href="#golden-contents">
-          この章の内容を見る ↓
-        </a>
+        <p class="meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
+        <a class="hero-contents-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
       </div>
     </header>
     <div class="golden-copy">
@@ -110,7 +111,7 @@ const galleryGroups = [
         <p>{p}</p>
       ))}
     </div>
-    <section class="golden-gems">
+    <section class="golden-gems" id="chapter-gallery">
       <p class="overline">THE GOLDEN STONES</p>
       <h2>黄金の石、十の物語</h2>
       <p class="gallery-note">掲載画像は石の特徴を表現したイメージです。</p>
@@ -164,9 +165,7 @@ const galleryGroups = [
             ))}
         </div>
       </div>
-      <a class="gallery-more" href="#golden-contents">
-        本編の内容を見る ↓
-      </a>
+      <a class="gallery-more chapter-gallery-cta" href="#golden-contents">本編の内容を見る ↓</a>
     </section>
     <ChapterEditorial {...editorial} />
     <section class="golden-features" id="golden-contents">
@@ -174,7 +173,7 @@ const galleryGroups = [
       <h2>豊かさへの鍵を、もっと深く。</h2>
       <div class="feature-grid">
         {features.map(([n, t, d]) => (
-          <article>
+          <article data-feature={n}>
             <span>{n}</span>
             <h3>{t}</h3>
             <p>{d}</p>
@@ -208,7 +207,7 @@ const galleryGroups = [
           )}
         </div>
       </div>
-      {!sales && <p>現在、販売準備中です。</p>}
+      {!sales && <p>本編の販売は準備中です。</p>}
       {membersEnabled && (
         <a class="member-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →
@@ -218,9 +217,7 @@ const galleryGroups = [
     <p class="fine">
       石の意味は伝承や象徴に基づくもので、将来や願いの実現を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 <style>
