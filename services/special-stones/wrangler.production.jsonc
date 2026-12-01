@@ -17,8 +17,8 @@
     "SPECIAL_STONES_LIVE_ORIGIN": "https://almeagem.com",
     "SPECIAL_STONES_APPROVED_LIVE_HOST": "almeagem.com",
     "SPECIAL_STONES_LIVE_RETURN_URL": "https://almeagem.com/members/",
-    "STRIPE_LIVE_SINGLE_PRICE_ID": "price_1Ug1r1DUeD2lo9xonue8XYpF",
-    "STRIPE_LIVE_MONTHLY_PRICE_ID": "price_1Ug1r3DUeD2lo9xo70adBnpI",
+    "STRIPE_LIVE_SINGLE_PRICE_ID": "price_1UhiXCDUeD2lo9xoICfx6zBg",
+    "STRIPE_LIVE_MONTHLY_PRICE_ID": "price_1UhiXIDUeD2lo9xosktVIKHd",
   },
   "observability": {
     "enabled": false,

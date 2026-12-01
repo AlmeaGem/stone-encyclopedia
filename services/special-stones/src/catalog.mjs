@@ -38,7 +38,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/01_chapter_cover.png',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: true,
     themes: ['成功・守護', '魅力・情熱', '愛・繁栄'],
     intro: [
@@ -84,7 +84,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/02_chapter_starlight.svg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['変容・転機', '再生・成長', '意志・現実化'],
@@ -145,7 +145,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/03_chapter_silky.svg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['金運・好機', '仕事・成功', '繁栄・守護'],
@@ -220,7 +220,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/04_chapter_love.svg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['魅力・情熱', '出会い・良縁', '愛・自尊心'],
@@ -305,7 +305,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/05_chapter_miracle.svg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['強運・好機', '願望実現・転機', '癒し・問題解決'],
@@ -400,7 +400,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/06_chapter_protection.svg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['魔除け・破邪', '霊的守護・邪視除け', '悪縁切り'],
@@ -494,7 +494,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/07_chapter_quartz_edition2.jpg',
     width: 1086,
     height: 1448,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['希少な水晶', '成長・自己実現', '共生・光彩'],
@@ -653,7 +653,7 @@ export const specialChapters = Object.freeze([
     cover: 'special-stones/08_chapter_beauty.jpg',
     width: 900,
     height: 1200,
-    price: 150,
+    price: 180,
     sellable: false,
     contentSource: 'private-db',
     themes: ['美意識・自己価値', '品格・色気', '表現・カリスマ性'],
@@ -739,7 +739,7 @@ export const specialChapters = Object.freeze([
     illustrations: [],
   },
 ]);
-export const membershipPrice = 580;
+export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
 
 const ids = new Set();
@@ -747,7 +747,7 @@ for (const c of specialChapters) {
   if (
     ids.has(c.id) ||
     !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.id) ||
-    c.price !== 150 ||
+    (!Number.isSafeInteger(c.price) || c.price < 180) ||
     !c.title ||
     !c.intro.length ||
     !c.cover.startsWith('special-stones/') ||
