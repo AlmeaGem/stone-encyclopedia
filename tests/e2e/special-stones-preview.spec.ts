@@ -86,3 +86,16 @@ for (const [index, chapter] of chapters.entries()) {
     },
   );
 }
+
+test('chapter two hero text remains readable on the light background', async ({
+  page,
+}) => {
+  await page.goto('/special-stones/chapter-two/');
+  const hero = page.locator('.cosmic-hero');
+  for (const label of await hero.locator('.overline, .meta').all()) {
+    await expect(label).toBeVisible();
+    await expect(label).toHaveCSS('color', 'rgb(98, 93, 130)');
+  }
+  await expect(hero.locator('.lead')).toHaveCSS('color', 'rgb(81, 70, 92)');
+  await expect(hero.locator('h1')).toHaveCSS('text-shadow', 'none');
+});
