@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathTo, launched, canonical } from '../../lib/urls';
@@ -33,7 +34,9 @@ const features = [
   ['05', '似た宝石の違いと選び方', '色・鉱物・処理・お手入れ。'],
   ['06', 'なりたい女性像から選ぶ診断', '今の自分に寄り添う組み合わせ。'],
   ['07', 'ピンク系宝石の色彩比較', '鮮やかな赤紫から淡桃色、光沢の違いまで。'],
-  ['08', '愛される自分のために', '自分の価値と対等な関係を大切にする視点。'],
+  ['08', '母性と愛情の違い', '愛することと尽くすことを考える。'],
+  ['09', '恋愛の三石チャート', '三つの宝石の象徴を重ねて楽しむ。'],
+  ['10', '願いとなりたい自分の早見表', '恋愛の段階に合う石選びのヒント。'],
 ];
 const editorial = {
   label: 'THE ART OF ATTRACTION',
@@ -72,7 +75,7 @@ const galleryGroups = [
   description={chapter.description}
   path="special-stones/chapter-four/"
 >
-  <article class="rose wrap">
+  <article class="rose wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -102,9 +105,12 @@ const galleryGroups = [
         <p class="hero-promise">
           魅力・良縁・愛される私へ。十二の宝石から、なりたい自分を見つける恋愛特集。
         </p>
-        <p class="meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="hero-contents-link" href="#rose-contents">
-          無料で内容を見る ↓
+        <p class="meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
+        <a
+          class="hero-contents-link chapter-preview-cta"
+          href="#chapter-gallery"
+        >
+          登場する宝石を見る ↓
         </a>
       </div>
     </header>
@@ -113,7 +119,7 @@ const galleryGroups = [
         <p>{p}</p>
       ))}
     </div>
-    <section class="rose-gems">
+    <section class="rose-gems" id="chapter-gallery">
       <p class="overline">THE JEWELS OF LOVE</p>
       <h2>十二の石、十二の愛の物語</h2>
       <p class="image-note">掲載画像は石の特徴を表現したイメージです。</p>
@@ -154,7 +160,7 @@ const galleryGroups = [
           </div>
         </section>
       ))}
-      <a class="gallery-more" href="#rose-contents">
+      <a class="gallery-more chapter-gallery-cta" href="#rose-contents">
         本編の内容を見る ↓
       </a>
     </section>
@@ -172,6 +178,7 @@ const galleryGroups = [
       <div class="feature-grid">
         {features.map(([n, t, d]) => (
           <article
+            data-feature={n}
             class:list={[{ 'feature-spotlight': n === '03' || n === '06' }]}
           >
             <span>{n}</span>
@@ -207,11 +214,7 @@ const galleryGroups = [
           )}
         </div>
       </div>
-      {!sales && (
-        <p class="release-note">
-          本編の販売開始に向けて準備を進めています。無料紹介をお楽しみください。
-        </p>
-      )}
+      {!sales && <p class="release-note">本編の販売は準備中です。</p>}
       {membersEnabled && (
         <a class="member-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →
@@ -221,9 +224,7 @@ const galleryGroups = [
     <p class="fine">
       石の意味は伝承や象徴に基づくもので、将来や願いの実現を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 <style>

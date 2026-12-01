@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { canonical, launched, pathTo } from '../../lib/urls';
@@ -64,7 +65,10 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
   description="サファイア、ルビー、エメラルド。三つの宝石が持つ象徴と、願望に合わせた組み合わせを紹介するスペシャルストーン第一章。"
   path="special-stones/chapter-one/"
 >
-  <article class="special-chapter wrap">
+  <article
+    class="special-chapter wrap chapter-preview"
+    data-chapter={chapter.id}
+  >
     <nav aria-label="現在地" class="special-breadcrumb">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -89,9 +93,14 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
           <span>願いの叶え方</span>
         </h1>
         <p class="royal-lead">青・赤・緑。三つの宝石に秘められた物語。</p>
-        <p class="article-meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="royal-preview-link" href="#reveal-title">
-          この章の内容を見る ↓
+        <p class="article-meta">
+          特集紹介（無料） · 本編180円（税込・買い切り）
+        </p>
+        <a
+          class="royal-preview-link chapter-preview-cta"
+          href="#chapter-gallery"
+        >
+          登場する宝石を見る ↓
         </a>
       </div>
     </header>
@@ -118,7 +127,11 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
         この特別な章では、三つの宝石が秘める象徴と、願望に合わせた組み合わせを紐解いていきます。
       </p>
     </div>
-    <section class="special-gems" aria-labelledby="gem-title">
+    <section
+      class="special-gems"
+      aria-labelledby="gem-title"
+      id="chapter-gallery"
+    >
       <p class="special-eyebrow">THE THREE ROYAL GEMS</p>
       <h2 id="gem-title">美しさだけでは終わらない、三つの宝石の秘密。</h2>
       <p class="gallery-note">掲載画像は石の特徴を表現したイメージです。</p>
@@ -142,55 +155,66 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
           </div>
         </section>
       ))}
-      <a class="gallery-more" href="#reveal-title">
+      <a class="gallery-more chapter-gallery-cta" href="#reveal-title">
         本編の内容を見る ↓
       </a>
     </section>
     <ChapterEditorial {...editorial} />
     <section class="special-reveal" aria-labelledby="reveal-title">
-      <p class="special-eyebrow">BEHIND THE JEWELS</p>
+      <p class="special-eyebrow">INSIDE THE CHAPTER</p>
       <h2 id="reveal-title">この先で明かされる、宝石の秘密</h2>
-      <ul>
-        {chapter.preview.map((g) => (
-          <li>
-            <strong>{g.name}</strong> ｜ {g.theme}
-          </li>
-        ))}
-        <li>{chapter.bonus}</li>
-      </ul>
-      <div class="bonus-preview">
-        <p class="special-eyebrow">INSIDE THE CHAPTER</p>
-        <h3>読むだけではなく、選ぶ楽しさも。</h3>
-        <div class="bonus-grid">
-          <div>
-            <span aria-hidden="true">01</span>
-            <strong>三石の比較早見表</strong>
-            <p>願いに合わせた石選びのヒントを一目で。</p>
-          </div>
-          <div>
-            <span aria-hidden="true">02</span>
-            <strong>組み合わせ実践レシピ</strong>
-            <p>二石・三石の組み合わせと装いへの取り入れ方。</p>
-          </div>
-          <div>
-            <span aria-hidden="true">03</span>
-            <strong>三角関係性チャート</strong>
-            <p>三つの宝石の象徴を視覚的に楽しめます。</p>
-          </div>
-          <div>
-            <span aria-hidden="true">04</span>
-            <strong>選択式ミニ診断</strong>
-            <p>今大切にしたい願いから、石選びのヒントを。</p>
-          </div>
-        </div>
-        <p class="bonus-note">誕生石・鉱物の特徴、お手入れの注意点も収録。</p>
+      <div class="feature-grid">
+        <article data-feature="01">
+          <span>01</span>
+          <h3>サファイアの物語</h3>
+          <p>成功・誠実さを象徴する青い宝石。</p>
+        </article>
+        <article data-feature="02">
+          <span>02</span>
+          <h3>ルビーの物語</h3>
+          <p>情熱や自分の魅力を表現する赤い宝石。</p>
+        </article>
+        <article data-feature="03">
+          <span>03</span>
+          <h3>エメラルドの物語</h3>
+          <p>大切な関係と繁栄を育てる緑の宝石。</p>
+        </article>
+        <article data-feature="04">
+          <span>04</span>
+          <h3>三石のプロフィール</h3>
+          <p>鉱物の特徴・誕生石・それぞれの個性。</p>
+        </article>
+        <article data-feature="05">
+          <span>05</span>
+          <h3>三石の比較早見表</h3>
+          <p>願いに合わせた石選びのヒント。</p>
+        </article>
+        <article data-feature="06">
+          <span>06</span>
+          <h3>組み合わせ実践レシピ</h3>
+          <p>二石・三石の組み合わせと装いへの取り入れ方。</p>
+        </article>
+        <article data-feature="07">
+          <span>07</span>
+          <h3>三角関係性チャート</h3>
+          <p>三つの宝石の象徴を視覚的に楽しむ。</p>
+        </article>
+        <article data-feature="08">
+          <span>08</span>
+          <h3>浄化とお手入れ</h3>
+          <p>素材の違いと組み合わせの注意点。</p>
+        </article>
+        <article data-feature="09">
+          <span>09</span>
+          <h3>選択式ミニ診断</h3>
+          <p>今のあなたに寄り添う宝石を考える。</p>
+        </article>
+        <article data-feature="10">
+          <span>10</span>
+          <h3>宝石と過ごす小さな習慣</h3>
+          <p>気に入った一粒を日常で楽しむ。</p>
+        </article>
       </div>
-      <div class="sealed" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-      <p class="sealed-label">物語の続きは、購入後にお楽しみいただけます。</p>
     </section>
     <section class="special-offer" aria-labelledby="offer-title">
       <p class="special-eyebrow">CONTINUE THE STORY</p>
@@ -199,8 +223,8 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
       <div class="special-plans">
         <div>
           <strong>単品購入</strong>
-          <span>税込180円／記事</span>
-          <small>買い切り・期限なし</small>
+          <span>180円</span>
+          <small>税込・買い切り</small>
           {salesEnabled && (
             <a
               class="special-buy"
@@ -212,8 +236,8 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
         </div>
         <div>
           <strong>月額会員</strong>
-          <span>税込620円／月</span>
-          <small>スペシャルストーン全記事が対象・毎月自動更新</small>
+          <span>620円／月</span>
+          <small>税込・対象記事読み放題・自動更新</small>
           {salesEnabled && (
             <a
               class="special-buy"
@@ -232,7 +256,7 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
         </p>
       ) : (
         <p class="special-pending" role="status">
-          現在、販売準備中です。販売開始まで購入操作はできません。
+          本編の販売は準備中です。
         </p>
       )}
       {membersEnabled && !salesEnabled && (
@@ -244,9 +268,7 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
         </a>
       )}
     </section>
-    <p class="back-list">
-      <a href={pathTo('special-stones/')}>スペシャルストーン記事一覧に戻る →</a>
-    </p>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 <style>

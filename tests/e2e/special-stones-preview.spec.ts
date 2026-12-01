@@ -1,0 +1,88 @@
+import { test, expect } from '@playwright/test';
+
+const chapters = [
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+];
+for (const [index, chapter] of chapters.entries()) {
+  test(
+    'special stones preview uses shared layout and chapter navigation: ' +
+      chapter,
+    async ({ page }) => {
+      await page.goto('/special-stones/chapter-' + chapter + '/');
+      const preview = page.locator('article.chapter-preview');
+      await expect(preview).toBeVisible();
+      await expect(
+        preview.getByRole('link', { name: '登場する宝石を見る ↓' }),
+      ).toHaveAttribute('href', '#chapter-gallery');
+      await expect(preview.locator('[data-feature]')).toHaveCount(10);
+      const navigation = preview.getByRole('navigation', {
+        name: 'スペシャルストーンの章移動',
+      });
+      await expect(
+        navigation.getByRole('link', { name: '記事一覧へ戻る' }),
+      ).toHaveAttribute('href', '/special-stones/');
+      if (index > 0)
+        await expect(
+          navigation.getByRole('link', { name: /前の章/ }),
+        ).toHaveAttribute(
+          'href',
+          '/special-stones/chapter-' + chapters[index - 1] + '/',
+        );
+      if (index < chapters.length - 1)
+        await expect(
+          navigation.getByRole('link', { name: /次の章/ }),
+        ).toHaveAttribute(
+          'href',
+          '/special-stones/chapter-' + chapters[index + 1] + '/',
+        );
+      await expect(preview).not.toContainText('画像準備中');
+      await expect(preview.locator('#chapter-gallery')).toBeVisible();
+      const widths = await preview
+        .locator(
+          '#chapter-gallery :is(.gem-grid, .special-gem-grid, .rutile-grid)',
+        )
+        .evaluateAll((grids) =>
+          grids.map((grid) => {
+            const cards = Array.from(grid.children).filter(
+              (el) => el.tagName === 'ARTICLE',
+            );
+            const outer = grid.getBoundingClientRect();
+            return {
+              display: getComputedStyle(grid).display,
+              count: cards.length,
+              gap: getComputedStyle(grid).columnGap,
+              overflow: cards.some((el) => {
+                const rect = el.getBoundingClientRect();
+                return (
+                  rect.left < outer.left - 1 || rect.right > outer.right + 1
+                );
+              }),
+              centered: cards.every(
+                (el) => getComputedStyle(el).textAlign === 'center',
+              ),
+            };
+          }),
+        );
+      expect(widths.length).toBeGreaterThan(0);
+      for (const grid of widths) {
+        expect(grid.display).toBe('flex');
+        expect(grid.count).toBeGreaterThan(0);
+        expect(grid.overflow).toBe(false);
+        expect(grid.centered).toBe(true);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      ).toBe(true);
+    },
+  );
+}

@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathTo, launched, canonical } from '../../lib/urls';
@@ -81,7 +82,7 @@ const galleryGroups = [
   description={chapter.description}
   path="special-stones/chapter-six/"
 >
-  <article class="rose wrap">
+  <article class="rose wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -110,9 +111,12 @@ const galleryGroups = [
           <span>古くから受け継がれる祈りの物語。</span>
         </p>
         <p class="hero-promise">十四の宝石に秘められた、破邪と守護の物語。</p>
-        <p class="meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="hero-contents-link" href="#rose-contents">
-          無料で内容を見る ↓
+        <p class="meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
+        <a
+          class="hero-contents-link chapter-preview-cta"
+          href="#chapter-gallery"
+        >
+          登場する宝石を見る ↓
         </a>
       </div>
     </header>
@@ -121,7 +125,7 @@ const galleryGroups = [
         <p>{p}</p>
       ))}
     </div>
-    <section class="rose-gems">
+    <section class="rose-gems" id="chapter-gallery">
       <img
         class="guardian-symbol"
         src={pathTo('special-stones/protection-gem.svg')}
@@ -170,7 +174,7 @@ const galleryGroups = [
           </div>
         </section>
       ))}
-      <a class="gem-more" href="#rose-contents">
+      <a class="gem-more chapter-gallery-cta" href="#rose-contents">
         本編の内容を見る ↓
       </a>
     </section>
@@ -217,6 +221,7 @@ const galleryGroups = [
       <div class="feature-grid">
         {features.map(([n, t, d]) => (
           <article
+            data-feature={n}
             class:list={[
               { 'feature-spotlight': n === '06' || n === '07' || n === '08' },
             ]}
@@ -262,11 +267,7 @@ const galleryGroups = [
           )}
         </div>
       </div>
-      {!sales && (
-        <p class="release-note">
-          本編は販売準備中です。無料紹介をお楽しみください。
-        </p>
-      )}
+      {!sales && <p class="release-note">本編の販売は準備中です。</p>}
       {membersEnabled && (
         <a class="member-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →
@@ -276,9 +277,7 @@ const galleryGroups = [
     <p class="fine">
       石の意味は伝承と象徴的解釈です。霊的な作用や危険の回避を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 <style>

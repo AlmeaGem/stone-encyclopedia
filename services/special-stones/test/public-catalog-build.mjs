@@ -29,7 +29,7 @@ assert.match(fifth, /奇跡を呼び込む/);
 assert.match(fifth, /世界三大ヒーリングストーン/);
 assert.match(fifth, /カイヤナイト/);
 assert.match(fifth, /ハーキマーダイヤモンド/);
-assert.match(fifth, /無料で内容を見る/);
+assert.match(fifth, /登場する宝石を見る/);
 assert.doesNotMatch(fifth, /\/members\/\?view=store/);
 assert.ok(existsSync(join(root, 'special-stones/05_chapter_miracle.svg')));
 const sixth = read('special-stones/chapter-six/index.html');
@@ -93,6 +93,23 @@ assert.match(ninth, /180円/);
 assert.match(ninth, /620円/);
 assert.doesNotMatch(ninth, /(?:150|580)円/);
 assert.doesNotMatch(ninth, /\/members\/\?view=store/);
+for (const chapter of specialChapters.slice(0, 9)) {
+  const html = read('special-stones/' + chapter.id + '/index.html');
+  assert.match(html, /id="chapter-gallery"/);
+  assert.match(html, /登場する宝石を見る/);
+  assert.match(html, /本編の販売は準備中です。/);
+  assert.match(html, /スペシャルストーンの章移動/);
+  assert.match(html, /章移動/);
+  assert.deepEqual(
+    Array.from(html.matchAll(/data-feature="([^"]+)"/g), (m) => m[1]),
+    Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, '0')),
+  );
+  assert.doesNotMatch(
+    html,
+    /無料で内容を見る|この章の内容を見る|無料紹介をお楽しみください/,
+  );
+  assert.doesNotMatch(html, /\/members\/\?view=store/);
+}
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);

@@ -1,5 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathTo, launched, canonical } from '../../lib/urls';
@@ -45,6 +47,30 @@ const membersEnabled =
     import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
   new URL(canonical()).origin === 'https://almeagem.com' &&
   import.meta.env.BASE_URL === '/';
+const editorial = {
+  label: 'THE ART OF PRESENCE',
+  heading: '次に迎えるなら、どの宝石？',
+  intro:
+    'ピンクダイヤモンドとパパラチアの色の違い。王冠を飾った深紅のスピネル。光によって表情が変わるアレキサンドライト。十四の宝石から、自分らしい輝きを探します。',
+  tone: ['#80574f', '#d8bfaf', '#f2e0d5', '#f8efdf', '#f7ebed'],
+  cards: [
+    [
+      'PINK & PEACH',
+      '心がときめく色彩',
+      '甘いピンクから温かな桃色まで、色石のカットと輝きの違いを楽しみます。',
+    ],
+    [
+      'PEARL & LIGHT',
+      '光そのものを集める',
+      '真珠の艶、ムーンストーンの光、キャッツアイの光帯。光沢や造形の異なる宝石を見比べます。',
+    ],
+    [
+      'JEWELRY WARDROBE',
+      '宝石を纏う喜び',
+      '日常から特別な夜まで。本編では六つの場面と自分だけのウィッシュリストをご紹介します。',
+    ],
+  ],
+};
 ---
 
 <Page
@@ -52,7 +78,7 @@ const membersEnabled =
   description={chapter.description}
   path="special-stones/chapter-eight/"
 >
-  <article class="beauty wrap">
+  <article class="beauty wrap chapter-preview" data-chapter={chapter.id}>
     <nav aria-label="現在地">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -81,9 +107,9 @@ const membersEnabled =
         </h1>
         <p class="lead">{chapter.headline}</p>
         <p>あなたのジュエリーボックスに、次はどんな輝きを？</p>
-        <p class="small">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="button-link" href="#beauty-contents">
-          無料で内容を見る ↓
+        <p class="small">特集紹介（無料） · 本編180円（税込・買い切り）</p>
+        <a class="button-link chapter-preview-cta" href="#chapter-gallery">
+          登場する宝石を見る ↓
         </a>
       </div>
     </header>
@@ -92,7 +118,7 @@ const membersEnabled =
         <p>{p}</p>
       ))}
     </div>
-    <section class="collection">
+    <section class="collection" id="chapter-gallery">
       <p class="overline">THE BEAUTY COLLECTION</p>
       <h2>十四の宝石、十四の美意識</h2>
       <p>桜色、深紅、真珠の光沢。心がときめく一粒を探して。</p>
@@ -126,26 +152,17 @@ const membersEnabled =
           </div>
         </section>
       ))}
-      <a class="button-link" href="#beauty-contents">
+      <a class="button-link chapter-gallery-cta" href="#beauty-contents">
         本編の内容を見る ↓
       </a>
     </section>
-    <aside class="editorial">
-      <p class="overline">THE ART OF PRESENCE</p>
-      <h2>次に迎えるなら、どの宝石？</h2>
-      <p>
-        ピンクダイヤモンドとパパラチアの色の違い。王冠を飾った深紅のスピネル。光によって表情が変わるアレキサンドライト。
-      </p>
-      <p>
-        似ているようで異なる輝きを知るほど、宝石選びはもっと楽しくなります。本編では、色・光・希少性から自分だけのコレクションを考えます。
-      </p>
-    </aside>
+    <ChapterEditorial {...editorial} />
     <section class="features" id="beauty-contents">
       <p class="overline">INSIDE THE CHAPTER</p>
       <h2>宝石好きのための、特別な十の物語</h2>
       <div class="feature-grid">
         {features.map(([number, title, copy]) => (
-          <article>
+          <article data-feature={number}>
             <span>{number}</span>
             <h3>{title}</h3>
             <p>{copy}</p>
@@ -170,7 +187,7 @@ const membersEnabled =
           <small>税込・対象記事読み放題・自動更新</small>
         </div>
       </div>
-      <p class="small">本編は販売準備中です。無料紹介をお楽しみください。</p>
+      <p class="small">本編の販売は準備中です。</p>
       {membersEnabled && (
         <a class="button-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →
@@ -180,9 +197,7 @@ const membersEnabled =
     <p class="small">
       宝石の意味は伝承や象徴的解釈です。美容効果や他者の感情、願望の成就を保証するものではありません。
     </p>
-    <a class="back" href={pathTo('special-stones/')}>
-      ← スペシャルストーン記事一覧へ戻る
-    </a>
+    <ChapterPreviewNav chapterId={chapter.id} />
   </article>
 </Page>
 
