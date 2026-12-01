@@ -79,6 +79,14 @@ assert.match(ninth, /180円/);
 assert.match(ninth, /620円/);
 assert.doesNotMatch(ninth, /(?:150|580)円/);
 assert.doesNotMatch(ninth, /\/members\/\?view=store/);
+const tenth = read('special-stones/chapter-ten/index.html');
+assert.match(catalog, /chapter-ten\//);
+assert.match(tenth, /十四の石、光と結晶の世界/);
+assert.match(tenth, /スコレサイト/);
+assert.match(tenth, /180円/);
+assert.match(tenth, /620円/);
+assert.doesNotMatch(tenth, /(?:150|580)円/);
+assert.doesNotMatch(tenth, /\/members\/\?view=store/);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
