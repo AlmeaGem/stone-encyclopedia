@@ -71,6 +71,14 @@ assert.match(eighth, /620円/);
 assert.doesNotMatch(eighth, /(?:150|580)円/);
 assert.equal((eighth.match(/本編の内容を見る/g) || []).length, 1);
 assert.doesNotMatch(eighth, /\/members\/\?view=store/);
+const ninth = read('special-stones/chapter-nine/index.html');
+assert.match(catalog, /chapter-nine\//);
+assert.match(ninth, /十四の宝石、六つの繁栄/);
+assert.match(ninth, /ツァボライト/);
+assert.match(ninth, /180円/);
+assert.match(ninth, /620円/);
+assert.doesNotMatch(ninth, /(?:150|580)円/);
+assert.doesNotMatch(ninth, /\/members\/\?view=store/);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
