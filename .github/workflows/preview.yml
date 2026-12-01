@@ -122,3 +122,28 @@ jobs:
             fi
             echo "Public standalone pricing OK: $page"
           done
+      - name: Verify unified chapter previews on the public domain
+        if: ${{ vars.ALMEAGEM_DOMAIN_LAUNCH == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for chapter in one two three four five six seven eight nine; do
+            matched=false
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://almeagem.com/special-stones/chapter-${chapter}/?v=${GITHUB_SHA}-${attempt}" -o /tmp/chapter-preview-public.html &&
+                grep -Fq 'id="chapter-gallery"' /tmp/chapter-preview-public.html &&
+                grep -Fq '登場する宝石を見る' /tmp/chapter-preview-public.html &&
+                grep -Fq 'スペシャルストーンの章移動' /tmp/chapter-preview-public.html &&
+                test "$(grep -o 'data-feature="[0-9][0-9]"' /tmp/chapter-preview-public.html | wc -l)" -eq 10 &&
+                ! grep -Eq '無料で内容を見る|この章の内容を見る|無料紹介をお楽しみください|150円|580円' /tmp/chapter-preview-public.html; then
+                matched=true
+                break
+              fi
+              sleep 5
+            done
+            if [ "$matched" != true ]; then
+              echo "Public chapter preview mismatch: $chapter" >&2
+              exit 1
+            fi
+            echo "Public chapter preview OK: $chapter"
+          done

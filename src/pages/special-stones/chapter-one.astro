@@ -65,7 +65,10 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
   description="サファイア、ルビー、エメラルド。三つの宝石が持つ象徴と、願望に合わせた組み合わせを紹介するスペシャルストーン第一章。"
   path="special-stones/chapter-one/"
 >
-  <article class="special-chapter wrap chapter-preview" data-chapter={chapter.id}>
+  <article
+    class="special-chapter wrap chapter-preview"
+    data-chapter={chapter.id}
+  >
     <nav aria-label="現在地" class="special-breadcrumb">
       <a href={pathTo()}>ホーム</a> /{' '}
       <a href={pathTo('premium/')}>プレミアム</a> /{' '}
@@ -90,8 +93,15 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
           <span>願いの叶え方</span>
         </h1>
         <p class="royal-lead">青・赤・緑。三つの宝石に秘められた物語。</p>
-        <p class="article-meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
-        <a class="royal-preview-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
+        <p class="article-meta">
+          特集紹介（無料） · 本編180円（税込・買い切り）
+        </p>
+        <a
+          class="royal-preview-link chapter-preview-cta"
+          href="#chapter-gallery"
+        >
+          登場する宝石を見る ↓
+        </a>
       </div>
     </header>
     <div class="special-copy">
@@ -117,7 +127,11 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
         この特別な章では、三つの宝石が秘める象徴と、願望に合わせた組み合わせを紐解いていきます。
       </p>
     </div>
-    <section class="special-gems" aria-labelledby="gem-title" id="chapter-gallery">
+    <section
+      class="special-gems"
+      aria-labelledby="gem-title"
+      id="chapter-gallery"
+    >
       <p class="special-eyebrow">THE THREE ROYAL GEMS</p>
       <h2 id="gem-title">美しさだけでは終わらない、三つの宝石の秘密。</h2>
       <p class="gallery-note">掲載画像は石の特徴を表現したイメージです。</p>
@@ -141,7 +155,9 @@ const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as con
           </div>
         </section>
       ))}
-      <a class="gallery-more chapter-gallery-cta" href="#reveal-title">本編の内容を見る ↓</a>
+      <a class="gallery-more chapter-gallery-cta" href="#reveal-title">
+        本編の内容を見る ↓
+      </a>
     </section>
     <ChapterEditorial {...editorial} />
     <section class="special-reveal" aria-labelledby="reveal-title">

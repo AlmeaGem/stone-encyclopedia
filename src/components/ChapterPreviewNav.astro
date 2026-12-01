@@ -104,9 +104,16 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     padding: 26px;
     border: 1px solid var(--preview-line);
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--preview-wash), #fffdf9 48%, var(--preview-second));
+    background: linear-gradient(
+      135deg,
+      var(--preview-wash),
+      #fffdf9 48%,
+      var(--preview-second)
+    );
   }
-  article.chapter-preview.wrap[data-chapter] > header > :is(.overline, .special-eyebrow) {
+  article.chapter-preview.wrap[data-chapter]
+    > header
+    > :is(.overline, .special-eyebrow) {
     grid-column: 1 / -1;
     text-align: center;
   }
@@ -125,7 +132,8 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     text-align: left;
     line-height: 1.6;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.chapter-preview-cta, .chapter-gallery-cta) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.chapter-preview-cta, .chapter-gallery-cta) {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -135,25 +143,38 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     margin-top: 14px;
     border: 1px solid var(--preview-line);
     border-radius: 8px;
-    background: linear-gradient(120deg, var(--preview-second), #fffdf9, var(--preview-wash));
+    background: linear-gradient(
+      120deg,
+      var(--preview-second),
+      #fffdf9,
+      var(--preview-wash)
+    );
     color: var(--preview-accent);
     text-decoration: none;
     font-size: 14px;
     line-height: 1.5;
     box-shadow: none;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.chapter-preview-cta, .chapter-gallery-cta, .chapter-preview-nav a):focus-visible {
+  article.chapter-preview.wrap[data-chapter]
+    :is(
+      .chapter-preview-cta,
+      .chapter-gallery-cta,
+      .chapter-preview-nav a
+    ):focus-visible {
     outline: 2px solid var(--preview-accent);
     outline-offset: 3px;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid, .rutile-grid) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
     margin-inline: 0;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) > article {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid, .rutile-grid)
+    > article {
     box-sizing: border-box;
     flex: 0 0 calc((100% - 30px) / 4);
     min-width: 0;
@@ -168,29 +189,44 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     background: #fffaf7;
     text-align: center;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(3):last-child) > article {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid):has(> article:nth-child(3):last-child)
+    > article {
     flex-basis: calc((100% - 20px) / 3);
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(2):last-child) > article {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid):has(> article:nth-child(2):last-child)
+    > article {
     flex-basis: calc((100% - 20px) / 3);
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(5):last-child) > article {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid):has(> article:nth-child(5):last-child)
+    > article {
     flex-basis: calc((100% - 40px) / 5);
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) > article > div:not(.gem-visual) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid, .rutile-grid)
+    > article
+    > div:not(.gem-visual) {
     width: 100%;
     text-align: center;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) :is(h3, h4, p) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid, .rutile-grid)
+    :is(h3, h4, p) {
     text-align: center;
     overflow-wrap: anywhere;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) :is(.gem-visual, .rutile-photo, .gem-card > img) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.gem-grid, .special-gem-grid, .rutile-grid)
+    :is(.gem-visual, .rutile-photo, .gem-card > img) {
     width: 100%;
     max-width: 130px;
     margin: 0 auto 8px;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.editorial-gem-group:first-of-type, .principal) :is(.gem-visual, .gem-card > img),
+  article.chapter-preview.wrap[data-chapter]
+    :is(.editorial-gem-group:first-of-type, .principal)
+    :is(.gem-visual, .gem-card > img),
   article.chapter-preview.wrap[data-chapter] .special-gem-grid .gem-visual {
     max-width: 180px;
   }
@@ -201,7 +237,8 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     text-align: left;
     max-width: none;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.feature-grid > article, .bonus-grid > div) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.feature-grid > article, .bonus-grid > div) {
     box-sizing: border-box;
     padding: 14px;
     min-width: 0;
@@ -209,17 +246,36 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     border-radius: 9px;
     background: #fffaf7;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.feature-grid > article, .bonus-grid > div):nth-child(3n + 2) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.feature-grid > article, .bonus-grid > div):nth-child(3n + 2) {
     background: var(--preview-second);
   }
-  article.chapter-preview.wrap[data-chapter] :is(.feature-grid > article, .bonus-grid > div):nth-child(3n) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.feature-grid > article, .bonus-grid > div):nth-child(3n) {
     background: var(--preview-third);
   }
-  article.chapter-preview.wrap[data-chapter] :is(.special-reveal, .cosmic-features, .golden-features, .rose-features, .features, .special-offer, .cosmic-offer, .golden-offer, .rose-offer, .offer) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(
+      .special-reveal,
+      .cosmic-features,
+      .golden-features,
+      .rose-features,
+      .features,
+      .special-offer,
+      .cosmic-offer,
+      .golden-offer,
+      .rose-offer,
+      .offer
+    ) {
     padding: 25px 18px;
     border: 1px solid var(--preview-line);
     border-radius: 12px;
-    background: linear-gradient(130deg, var(--preview-wash), #fffdf9, var(--preview-second));
+    background: linear-gradient(
+      130deg,
+      var(--preview-wash),
+      #fffdf9,
+      var(--preview-second)
+    );
     text-align: center;
   }
   article.chapter-preview.wrap[data-chapter] :is(.plans, .special-plans) {
@@ -238,7 +294,8 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     border-radius: 9px;
     background: #fffdf9;
   }
-  article.chapter-preview.wrap[data-chapter] :is(.plans b, .special-plans > div > span) {
+  article.chapter-preview.wrap[data-chapter]
+    :is(.plans b, .special-plans > div > span) {
     font-size: 24px;
     font-weight: 500;
     color: var(--preview-accent);
@@ -287,17 +344,29 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     article.chapter-preview.wrap[data-chapter] > header h1 {
       text-align: center;
     }
-    article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) > article,
-    article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(2):last-child) > article,
-    article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(3):last-child) > article,
-    article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid):has(> article:nth-child(5):last-child) > article {
+    article.chapter-preview.wrap[data-chapter]
+      :is(.gem-grid, .special-gem-grid, .rutile-grid)
+      > article,
+    article.chapter-preview.wrap[data-chapter]
+      :is(.gem-grid, .special-gem-grid):has(> article:nth-child(2):last-child)
+      > article,
+    article.chapter-preview.wrap[data-chapter]
+      :is(.gem-grid, .special-gem-grid):has(> article:nth-child(3):last-child)
+      > article,
+    article.chapter-preview.wrap[data-chapter]
+      :is(.gem-grid, .special-gem-grid):has(> article:nth-child(5):last-child)
+      > article {
       flex-basis: calc((100% - 10px) / 2);
       padding: 10px 6px;
     }
-    article.chapter-preview.wrap[data-chapter] :is(.gem-grid, .special-gem-grid, .rutile-grid) :is(.gem-visual, .rutile-photo, .gem-card > img) {
+    article.chapter-preview.wrap[data-chapter]
+      :is(.gem-grid, .special-gem-grid, .rutile-grid)
+      :is(.gem-visual, .rutile-photo, .gem-card > img) {
       max-width: 116px;
     }
-    article.chapter-preview.wrap[data-chapter] :is(.editorial-gem-group:first-of-type, .principal) :is(.gem-visual, .gem-card > img),
+    article.chapter-preview.wrap[data-chapter]
+      :is(.editorial-gem-group:first-of-type, .principal)
+      :is(.gem-visual, .gem-card > img),
     article.chapter-preview.wrap[data-chapter] .special-gem-grid .gem-visual {
       max-width: 116px;
     }
@@ -307,7 +376,8 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     article.chapter-preview.wrap[data-chapter] :is(.feature-grid, .bonus-grid) {
       gap: 8px;
     }
-    article.chapter-preview.wrap[data-chapter] :is(.feature-grid > article, .bonus-grid > div) {
+    article.chapter-preview.wrap[data-chapter]
+      :is(.feature-grid > article, .bonus-grid > div) {
       padding: 10px;
     }
   }

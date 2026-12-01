@@ -112,7 +112,12 @@ const galleryGroups = [
         </p>
         <p class="hero-promise">十四の宝石に秘められた、破邪と守護の物語。</p>
         <p class="meta">特集紹介（無料） · 本編180円（税込・買い切り）</p>
-        <a class="hero-contents-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
+        <a
+          class="hero-contents-link chapter-preview-cta"
+          href="#chapter-gallery"
+        >
+          登場する宝石を見る ↓
+        </a>
       </div>
     </header>
     <div class="rose-copy">
@@ -169,7 +174,9 @@ const galleryGroups = [
           </div>
         </section>
       ))}
-      <a class="gem-more chapter-gallery-cta" href="#rose-contents">本編の内容を見る ↓</a>
+      <a class="gem-more chapter-gallery-cta" href="#rose-contents">
+        本編の内容を見る ↓
+      </a>
     </section>
     <aside class="love-editorial">
       <img
@@ -213,7 +220,8 @@ const galleryGroups = [
       <h2>自分の未来を守るために。</h2>
       <div class="feature-grid">
         {features.map(([n, t, d]) => (
-          <article data-feature={n}
+          <article
+            data-feature={n}
             class:list={[
               { 'feature-spotlight': n === '06' || n === '07' || n === '08' },
             ]}
@@ -259,11 +267,7 @@ const galleryGroups = [
           )}
         </div>
       </div>
-      {!sales && (
-        <p class="release-note">
-          本編の販売は準備中です。
-        </p>
-      )}
+      {!sales && <p class="release-note">本編の販売は準備中です。</p>}
       {membersEnabled && (
         <a class="member-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →

@@ -104,7 +104,10 @@ for (const chapter of specialChapters.slice(0, 9)) {
     Array.from(html.matchAll(/data-feature="([^"]+)"/g), (m) => m[1]),
     Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, '0')),
   );
-  assert.doesNotMatch(html, /無料で内容を見る|この章の内容を見る|無料紹介をお楽しみください/);
+  assert.doesNotMatch(
+    html,
+    /無料で内容を見る|この章の内容を見る|無料紹介をお楽しみください/,
+  );
   assert.doesNotMatch(html, /\/members\/\?view=store/);
 }
 function walk(p) {

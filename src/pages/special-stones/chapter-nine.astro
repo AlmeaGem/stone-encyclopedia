@@ -63,35 +63,29 @@ const membersEnabled =
   new URL(canonical()).origin === 'https://almeagem.com' &&
   import.meta.env.BASE_URL === '/';
 const editorial = {
-  "label": "THE ART OF PROSPERITY",
-  "heading": "黄金と深緑、豊かさを象徴する色。",
-  "intro": "翡翠の艶、ツァボライトの鮮緑、デマントイドの虹色のきらめき。宝石の色や光を見比べながら、財運を六つの方向から考える特集です。",
-  "tone": [
-    "#315540",
-    "#bda375",
-    "#e6eee1",
-    "#f4ebd6",
-    "#e5edf0"
+  label: 'THE ART OF PROSPERITY',
+  heading: '黄金と深緑、豊かさを象徴する色。',
+  intro:
+    '翡翠の艶、ツァボライトの鮮緑、デマントイドの虹色のきらめき。宝石の色や光を見比べながら、財運を六つの方向から考える特集です。',
+  tone: ['#315540', '#bda375', '#e6eee1', '#f4ebd6', '#e5edf0'],
+  cards: [
+    [
+      'IMPERIAL GREEN',
+      '受け継ぎたい緑',
+      '翡翠と緑色ガーネットの異なる光や質感。自分好みの緑を見つけます。',
+    ],
+    [
+      'GOLDEN LIGHT',
+      '黄金を纏う日',
+      'イエローサファイアやルチルの黄金色を、宝石学的な特徴と装いの両面から楽しみます。',
+    ],
+    [
+      'ROYAL BLUE',
+      '信用を象徴する青',
+      '深い青や緑、黄金色の組み合わせ。仕事の場面別コーディネートを本編で紹介します。',
+    ],
   ],
-  "cards": [
-    [
-      "IMPERIAL GREEN",
-      "受け継ぎたい緑",
-      "翡翠と緑色ガーネットの異なる光や質感。自分好みの緑を見つけます。"
-    ],
-    [
-      "GOLDEN LIGHT",
-      "黄金を纏う日",
-      "イエローサファイアやルチルの黄金色を、宝石学的な特徴と装いの両面から楽しみます。"
-    ],
-    [
-      "ROYAL BLUE",
-      "信用を象徴する青",
-      "深い青や緑、黄金色の組み合わせ。仕事の場面別コーディネートを本編で紹介します。"
-    ]
-  ]
 };
-
 ---
 
 <Page
@@ -128,8 +122,12 @@ const editorial = {
         </h1>
         <p class="lead">{chapter.headline}</p>
         <p>富を迎えるだけではない、長く育てるための宝石。</p>
-        <p class="small">特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）</p>
-        <a class="button-link chapter-preview-cta" href="#chapter-gallery">登場する宝石を見る ↓</a>
+        <p class="small">
+          特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）
+        </p>
+        <a class="button-link chapter-preview-cta" href="#chapter-gallery">
+          登場する宝石を見る ↓
+        </a>
       </div>
     </header>
     <div class="intro">
@@ -169,7 +167,9 @@ const editorial = {
           </div>
         </section>
       ))}
-      <a class="button-link chapter-gallery-cta" href="#prosperity-contents">本編の内容を見る ↓</a>
+      <a class="button-link chapter-gallery-cta" href="#prosperity-contents">
+        本編の内容を見る ↓
+      </a>
     </section>
     <ChapterEditorial {...editorial} />
     <section class="features" id="prosperity-contents">
