@@ -21,11 +21,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Diagnose chapter nine formatting
-        run: |
-          npx --no-install prettier --write src/pages/special-stones/chapter-nine.astro
-          git diff -- src/pages/special-stones/chapter-nine.astro
-          git restore -- src/pages/special-stones/chapter-nine.astro
       - run: npm run lint
       - run: npm run validate
       - run: npm test
