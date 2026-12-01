@@ -52,7 +52,7 @@ const sales =
       </div>
       {!sales && (
         <p class="sales-note">
-          現在は無料紹介を公開中。購入・月額会員の受付は準備中です。
+          各特集の紹介は無料でご覧いただけます。購入・月額会員の受付は準備中です。
         </p>
       )}
     </div>
@@ -62,7 +62,7 @@ const sales =
           <p class="eyebrow">THE COLLECTION</p>
           <h2 id="catalog-title">記事一覧</h2>
         </div>
-        <p>公開中の無料紹介：{specialChapters.length}件</p>
+        <p>全{specialChapters.length}章</p>
       </div>
       <div class="catalog">
         {specialChapters.map((c) => (
@@ -88,7 +88,7 @@ const sales =
                 )}
               </div>
               <div class="copy">
-                <p class="eyebrow">CHAPTER {c.number} · 無料紹介</p>
+                <p class="eyebrow">CHAPTER {c.number}</p>
                 <h3>{c.title}</h3>
                 <p class="description">{c.description}</p>
                 <div class="themes">
@@ -101,7 +101,7 @@ const sales =
                     {c.price}円 <small>税込</small>
                   </strong>
                   <span class="read">
-                    無料紹介を読む <span aria-hidden="true">→</span>
+                    特集を見る <span aria-hidden="true">→</span>
                   </span>
                 </div>
                 {(!sales || !c.sellable) && (
