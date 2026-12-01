@@ -203,3 +203,16 @@ test('chapter two database article is readable only after authorization and neve
  assert.equal((await h(new Request(url+'/assets/unknown',{headers}))).status,404);
  assert.equal(downloads,0);
 });
+
+
+test('live monthly checkout accepts 620 JPY only and rejects previous amount', async () => {
+ const config=readProductionConfig(env);
+ let amount=580, orders=[];
+ const auth={getUser:async()=>({id:'fixture'})};
+ const db={accountSummary:async()=>({purchased_articles:[],membership_until:null,available_articles:['chapter-one']}),createOrder:async o=>orders.push(o),bindSession:async()=>{}};
+ const stripe={prices:{retrieve:async id=>{assert.equal(id,config.monthlyPrice);return {livemode:true,active:true,currency:'jpy',unit_amount:amount,tax_behavior:'inclusive',recurring:{interval:'month',interval_count:1}};}},checkout:{sessions:{create:async opts=>{assert.equal(opts.mode,'subscription');assert.equal(opts.line_items[0].price,config.monthlyPrice);return {livemode:true,id:'cs_live_Fixture',url:'https://checkout.stripe.com/fixture'};}}}};
+ const handle=createHandler({auth,db,stripe},config);
+ const call=()=>handle(new Request(config.publicOrigin+'/api/checkout',{method:'POST',headers:{Authorization:'Bearer fixture','Content-Type':'application/json'},body:JSON.stringify({kind:'subscription'})}));
+ assert.equal((await call()).status,503);assert.equal(orders.length,0);
+ amount=620;assert.equal((await call()).status,200);assert.equal(orders.length,1);assert.equal(orders[0].amount,620);
+});

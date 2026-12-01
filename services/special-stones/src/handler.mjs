@@ -281,7 +281,7 @@ export function createHandler(
         )
           return response(400, { error: 'Invalid product' });
         if (config.livemode === true) {
-          if (kind === 'single' && chapterById(body.article_id)?.sellable !== true) return response(404, { error: 'Article unavailable' });
+          if (kind === 'single' && (chapterById(body.article_id)?.sellable !== true || chapterById(body.article_id)?.price !== 180)) return response(404, { error: 'Article unavailable' });
           const account = await db.accountSummary(user.id);
           // Published article IDs come from the live database, not the client.
           const available = account?.available_articles;
