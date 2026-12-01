@@ -1,0 +1,455 @@
+---
+import Page from '../../layouts/Page.astro';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathTo, launched, canonical } from '../../lib/urls';
+import {
+  chapterById,
+  membershipPrice,
+} from '../../../services/special-stones/src/catalog.mjs';
+import { stones, photoFor } from '../../lib/content';
+
+const chapter = chapterById('chapter-nine')!;
+const existing = new Set([
+  'jadeite',
+  'peridot',
+  'green-tourmaline',
+  'emerald',
+  'sapphire',
+  'lapis-lazuli',
+  'hematite',
+  'smoky-quartz',
+  'black-tourmaline',
+  'pyrite',
+  'golden-rutilated-quartz',
+]);
+const coverReady = existsSync(resolve('public', chapter.cover));
+const gems = chapter.preview.map((gem) => {
+  const stone = existing.has(gem.slug)
+    ? stones.find((s) => s.slug === gem.slug)
+    : undefined;
+  const dedicated = 'special-stones/ch9-' + gem.slug + '.png';
+  const image = existsSync(resolve('public', dedicated))
+    ? dedicated
+    : stone
+      ? photoFor(stone)?.localPath
+      : undefined;
+  return { ...gem, image };
+});
+const groups = [
+  ['01', '富と繁栄を象徴する三大宝石', 0, 3],
+  ['02', '事業と可能性を育てる四つの緑', 3, 7],
+  ['03', '信用と社会的な存在感', 7, 10],
+  ['04', '財を迎え、守る四つの石', 10, 14],
+] as const;
+const features = [
+  ['01', '富を象徴する三大宝石', '翡翠・イエローサファイア・ツァボライト。'],
+  ['02', '六つの財運', '迎える、育てる、守る、事業拡大、実行、信用。'],
+  ['03', 'さらに十一の宝石', '色・光・鉱物としての魅力。'],
+  ['04', '繁栄の三角チャート', '意志・成長・継承を考える。'],
+  ['05', '願い別の組み合わせ', '十四の宝石コーディネート。'],
+  ['06', 'あなたが育てたい豊かさ', '八つの選択肢から選ぶミニ診断。'],
+  ['07', '緑の宝石を見比べる', '翡翠、ガーネット、エメラルドの違い。'],
+  ['08', '富の色を纏う', '緑・黄金・深青のジュエリー特集。'],
+  ['09', '仕事の六つの場面', '商談、企画、日常、ご褒美の装い。'],
+  ['10', '自分だけの繁栄コレクション', '品質、鑑別、購入時の着眼点。'],
+];
+const membersEnabled =
+  launched &&
+  (import.meta.env.PUBLIC_SPECIAL_STONES_MEMBERS_ENABLED === 'true' ||
+    import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
+  new URL(canonical()).origin === 'https://almeagem.com' &&
+  import.meta.env.BASE_URL === '/';
+---
+
+<Page
+  title={chapter.title}
+  description={chapter.description}
+  path="special-stones/chapter-nine/"
+>
+  <article class="prosperity wrap">
+    <nav aria-label="現在地">
+      <a href={pathTo()}>ホーム</a> /{' '}
+      <a href={pathTo('premium/')}>プレミアム</a> /{' '}
+      <a href={pathTo('special-stones/')}>スペシャルストーン</a> / 第九章
+    </nav>
+    <header class="hero">
+      <p class="overline">ALMÉA GEM · SPECIAL STONES · CHAPTER IX</p>
+      {coverReady ? (
+        <img
+          class="cover"
+          src={pathTo(chapter.cover)}
+          alt={chapter.title + 'の表紙'}
+          width={chapter.width}
+          height={chapter.height}
+          fetchpriority="high"
+        />
+      ) : (
+        <div class="cover cover-placeholder">表紙準備中</div>
+      )}
+      <div>
+        <p class="overline">THE JEWELS OF WEALTH &amp; PROSPERITY</p>
+        <h1>
+          富を惹き寄せ、
+          <br />
+          繁栄を築く宝石たち
+        </h1>
+        <p class="lead">{chapter.headline}</p>
+        <p>富を迎えるだけではない、長く育てるための宝石。</p>
+        <p class="small">無料紹介 · 本編{chapter.price}円（税込・買い切り）</p>
+        <a class="button-link" href="#prosperity-contents">
+          無料で内容を見る ↓
+        </a>
+      </div>
+    </header>
+    <div class="intro">
+      {chapter.intro.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+    <section class="collection">
+      <p class="overline">THE PROSPERITY COLLECTION</p>
+      <h2>十四の宝石、六つの繁栄</h2>
+      <p>黄金、深緑、群青。豊かさを象徴する色と光を楽しむ。</p>
+      <p class="small">
+        掲載画像は宝石の特徴を表現したイメージです。
+      </p>
+      {groups.map(([number, title, from, to]) => (
+        <section class="gem-group">
+          <h3 class="group-title">
+            <span aria-hidden="true">✧</span> {number} · {title}
+          </h3>
+          <div class:list={['gem-grid', { principal: from === 0 }]}>
+            {gems.slice(from, to).map((gem) => (
+              <article class="gem-card">
+                {gem.image ? (
+                  <img
+                    src={pathTo(gem.image)}
+                    alt={gem.name + 'のイメージ画像'}
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="gem-placeholder">画像準備中</div>
+                )}
+                <h4>{gem.name}</h4>
+                <p>{gem.theme}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+      <a class="button-link" href="#prosperity-contents">
+        本編の内容を見る ↓
+      </a>
+    </section>
+    <aside class="editorial">
+      <p class="overline">THE ART OF PROSPERITY</p>
+      <h2>次に迎えるなら、どの宝石？</h2>
+      <p>
+        翡翠の艶、ツァボライトの鮮緑、デマントイドの虹色のきらめき。緑の宝石にもさまざまな表情があります。
+      </p>
+      <p>
+        本編では、財運を六つの方向から考え、宝石の色や品質、仕事の場面に合わせた組み合わせを紹介します。
+      </p>
+    </aside>
+    <section class="features" id="prosperity-contents">
+      <p class="overline">INSIDE THE CHAPTER</p>
+      <h2>宝石好きのための、特別な十の物語</h2>
+      <div class="feature-grid">
+        {features.map(([number, title, copy]) => (
+          <article>
+            <span>{number}</span>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="offer">
+      <p class="overline">CONTINUE THE STORY</p>
+      <h2>物語の続きを開く</h2>
+      <p>次に迎えたい一粒を、もっと深く知るために。</p>
+      <p>第九章の本編は購入者・対象月額会員限定です。</p>
+      <div class="plans">
+        <div>
+          <strong>単品購入</strong>
+          <b>{chapter.price}円</b>
+          <small>税込・買い切り</small>
+        </div>
+        <div>
+          <strong>月額会員</strong>
+          <b>{membershipPrice}円／月</b>
+          <small>税込・対象記事読み放題・自動更新</small>
+        </div>
+      </div>
+      <p class="small">本編は販売準備中です。無料紹介をお楽しみください。</p>
+      {membersEnabled && (
+        <a class="button-link" href={pathTo('members/?view=account')}>
+          会員登録・ログイン →
+        </a>
+      )}
+    </section>
+    <p class="small">
+      宝石の意味は伝承や象徴的解釈です。収入増加・投資利益・事業の成功を保証するものではありません。
+    </p>
+    <a class="back" href={pathTo('special-stones/')}>
+      ← スペシャルストーン記事一覧へ戻る
+    </a>
+  </article>
+</Page>
+
+<style>
+  .prosperity {
+    max-width: 940px;
+    padding-block: 24px 60px;
+    color: #294738;
+  }
+  nav,
+  .small {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #53675a;
+  }
+  nav a,
+  .back {
+    color: inherit;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    margin: 22px 0 28px;
+    padding: 26px;
+    border: 1px solid #bda375;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #cfdfcc, #fdfcf6 48%, #d9c89e);
+  }
+  .hero > .overline {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .overline {
+    font:
+      11px/1.7 Georgia,
+      serif;
+    letter-spacing: 0.15em;
+    color: #89713e;
+  }
+  .cover {
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 5px 16px #354b3529;
+  }
+  .cover-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3/4;
+    background: #eff2e8;
+    border: 1px solid #bda375;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(25px, 4vw, 35px);
+    margin: 12px 0;
+    color: #315540;
+  }
+  h2 {
+    font-size: clamp(21px, 3vw, 26px);
+    margin: 8px 0 20px;
+    color: #315540;
+  }
+  .lead,
+  .intro,
+  .editorial p {
+    font-size: 15px;
+    line-height: 2;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 30px auto;
+  }
+  .button-link {
+    display: inline-block;
+    text-decoration: none;
+    padding: 11px 18px;
+    margin-top: 14px;
+    border: 1px solid #b39a61;
+    border-radius: 8px;
+    color: #294738;
+    background: linear-gradient(120deg, #d7c18d, #faf5e6, #d8c48e);
+  }
+  .collection,
+  .features,
+  .offer,
+  .editorial {
+    margin: 32px 0;
+    text-align: center;
+  }
+  .gem-group {
+    margin: 20px 0;
+    text-align: left;
+  }
+  .group-title {
+    font-size: 15px;
+    background: #dce9d9;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #355b44;
+    margin: 0 0 10px;
+  }
+  .gem-group:nth-of-type(2) .group-title {
+    background: #d6e5d5;
+  }
+  .gem-group:nth-of-type(3) .group-title {
+    background: #e1e9ef;
+  }
+  .gem-group:nth-of-type(4) .group-title {
+    background: #ece4ce;
+  }
+  .gem-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gem-grid.principal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gem-card,
+  .feature-grid article,
+  .plans div {
+    min-width: 0;
+    border: 1px solid #d3dcc9;
+    border-radius: 9px;
+    background: #fafcf7;
+    padding: 12px;
+  }
+  .gem-card {
+    text-align: center;
+  }
+  .gem-card img,
+  .gem-placeholder {
+    display: block;
+    width: 100%;
+    max-width: 116px;
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    margin: 0 auto 8px;
+  }
+  .principal img,
+  .principal .gem-placeholder {
+    max-width: 180px;
+  }
+  .gem-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: #65715b;
+    background: #e8eee1;
+  }
+  .gem-card h4 {
+    font-size: 14px;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+  }
+  .gem-card p,
+  .feature-grid p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #526a58;
+  }
+  .editorial,
+  .features,
+  .offer {
+    padding: 25px 18px;
+    border: 1px solid #bda375;
+    border-radius: 10px;
+    background: linear-gradient(130deg, #dce9d9, #fdfcf6, #f1e8cd);
+  }
+  .feature-grid,
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .feature-grid {
+    text-align: left;
+  }
+  .feature-grid article:nth-child(3n + 2) {
+    background: #f4ebd6;
+  }
+  .feature-grid article:nth-child(3n) {
+    background: #e5edf0;
+  }
+  .feature-grid span {
+    color: #9b8047;
+    font:
+      20px Georgia,
+      serif;
+  }
+  .feature-grid h3 {
+    font-size: 16px;
+    margin: 6px 0;
+  }
+  .plans {
+    max-width: 620px;
+    margin: 20px auto;
+  }
+  .plans div {
+    display: grid;
+    gap: 6px;
+  }
+  .plans b {
+    font-size: 18px;
+    color: #355b44;
+  }
+  .plans small {
+    font-size: 12px;
+  }
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .cover {
+      max-width: 210px;
+      margin: auto;
+    }
+    .gem-grid,
+    .gem-grid.principal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gem-card {
+      padding: 9px 6px;
+    }
+    .gem-card img,
+    .gem-placeholder {
+      max-width: 116px;
+    }
+    .feature-grid {
+      gap: 8px;
+    }
+    .feature-grid article {
+      padding: 10px;
+    }
+    .plans {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

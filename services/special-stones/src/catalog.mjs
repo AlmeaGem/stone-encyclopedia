@@ -738,6 +738,101 @@ export const specialChapters = Object.freeze([
       '十四種の宝石比較、願い別レシピ、ミニ診断、ジュエリーコーディネートとウィッシュリスト',
     illustrations: [],
   },
+  {
+    id: 'chapter-nine',
+    number: '09',
+    title: '富を惹き寄せ、繁栄を築く宝石たち',
+    headline: '富を迎える。育てる。守る。その先にある、揺るぎない繁栄へ。',
+    description:
+      '翡翠、イエローサファイア、ツァボライトを中心に、十四の宝石から財運・事業繁栄・信用を紐解く特集。',
+    cover: 'special-stones/09_chapter_prosperity.jpg',
+    width: 900,
+    height: 1200,
+    price: 180,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['財産・継承', '事業・成長', '信用・決断'],
+    intro: [
+      '富を象徴する宝石は黄金色だけではありません。翡翠の艶、ツァボライトの鮮緑、イエローサファイアの黄金色。',
+      '好機をつかむことと、手にした豊かさを育て続けることは同じではありません。',
+      '十四の宝石を巡りながら、自分らしい繁栄のかたちと、次に迎えたい一粒を見つけましょう。',
+    ],
+    preview: [
+      {
+        name: '翡翠（ジェダイト）',
+        theme: '財産・継承',
+        slug: 'jadeite',
+      },
+      {
+        name: 'イエローサファイア',
+        theme: '意志・決断',
+        slug: 'yellow-sapphire',
+      },
+      {
+        name: 'ツァボライト',
+        theme: '事業拡大・成長',
+        slug: 'tsavorite',
+      },
+      {
+        name: 'デマントイドガーネット',
+        theme: '独自性・創造',
+        slug: 'demantoid-garnet',
+      },
+      {
+        name: 'ペリドット',
+        theme: '新たな可能性',
+        slug: 'peridot',
+      },
+      {
+        name: 'グリーントルマリン',
+        theme: '柔軟性・継続',
+        slug: 'green-tourmaline',
+      },
+      {
+        name: 'エメラルド',
+        theme: '長期的繁栄',
+        slug: 'emerald',
+      },
+      {
+        name: 'ブルーサファイア',
+        theme: '信用・判断',
+        slug: 'sapphire',
+      },
+      {
+        name: 'ラピスラズリ',
+        theme: '知性・誠実',
+        slug: 'lapis-lazuli',
+      },
+      {
+        name: 'ヘマタイト',
+        theme: '現実・実行',
+        slug: 'hematite',
+      },
+      {
+        name: 'スモーキークォーツ',
+        theme: '安定・財産管理',
+        slug: 'smoky-quartz',
+      },
+      {
+        name: 'ブラックトルマリン',
+        theme: '守り・境界線',
+        slug: 'black-tourmaline',
+      },
+      {
+        name: 'パイライト',
+        theme: '仕組み化・成果',
+        slug: 'pyrite',
+      },
+      {
+        name: 'ゴールドルチルクォーツ',
+        theme: '好機・財運',
+        slug: 'golden-rutilated-quartz',
+      },
+    ],
+    bonus:
+      '六つの財運、緑の宝石比較、十四の組み合わせ、仕事の場面別コーディネートとミニ診断',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
