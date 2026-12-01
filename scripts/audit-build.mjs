@@ -368,3 +368,38 @@ for (const name of chapterEightAssets) {
 if (/画像準備中|表紙準備中/.test(chapterEightHtml))
   throw Error('Chapter eight artwork is incomplete');
 console.log('Chapter eight: all dedicated artwork files decode OK');
+
+// Chapter nine must not enter a release with missing gemstone artwork.
+const chapterNineHtml = await readFile(
+  'dist/special-stones/chapter-nine/index.html',
+  'utf8',
+);
+const chapterNineAssets = [
+  '09_chapter_prosperity.jpg',
+  'ch9-yellow-sapphire.png',
+  'ch9-tsavorite.png',
+  'ch9-demantoid-garnet.png',
+];
+for (const name of chapterNineAssets) {
+  const path = 'special-stones/' + name;
+  if (!chapterNineHtml.includes(path))
+    throw Error('Chapter nine image reference missing: ' + name);
+  const bytes = await readFile('dist/' + path);
+  const metadata = await sharp(bytes).metadata();
+  const cover = name.endsWith('.jpg');
+  if (
+    metadata.format !== (cover ? 'jpeg' : 'png') ||
+    !metadata.width ||
+    !metadata.height ||
+    (cover
+      ? metadata.width !== 900 || metadata.height !== 1200
+      : metadata.width !== metadata.height || metadata.width < 512)
+  )
+    throw Error('Invalid chapter nine image: ' + name);
+  await sharp(bytes).raw().toBuffer();
+  if (cover && !chapterSevenCatalog.includes(path))
+    throw Error('Chapter nine catalog cover reference missing');
+}
+if (/画像準備中|表紙準備中/.test(chapterNineHtml))
+  throw Error('Chapter nine artwork is incomplete');
+console.log('Chapter nine: all dedicated artwork files decode OK');
