@@ -14,6 +14,8 @@ export async function processStripeEvent(event, { stripe, db }, config) {
       event.livemode === (config.livemode === true) &&
       /^evt_[A-Za-z0-9]+$/.test(event.id),
   );
+  const singleAmount = config.livemode === true ? 180 : 150;
+  const monthlyAmount = config.livemode === true ? 620 : 580;
   if (
     event.type === 'checkout.session.completed' ||
     event.type === 'checkout.session.async_payment_succeeded'
@@ -37,12 +39,12 @@ export async function processStripeEvent(event, { stripe, db }, config) {
         order.kind === 'single' &&
         order.stripe_session_id === session.id &&
         order.expected_price_id === config.singlePrice &&
-        order.expected_amount === 150 &&
+        order.expected_amount === singleAmount &&
         order.currency === 'jpy',
     );
     check(
       session.currency === 'jpy' &&
-        session.amount_total === 150 &&
+        session.amount_total === singleAmount &&
         session.line_items?.data?.length === 1 &&
         session.line_items.data[0].quantity === 1 &&
         id(session.line_items.data[0].price) === config.singlePrice,
@@ -64,7 +66,7 @@ export async function processStripeEvent(event, { stripe, db }, config) {
       invoice.livemode === (config.livemode === true) &&
         invoice.status === 'paid' &&
         invoice.currency === 'jpy' &&
-        invoice.amount_paid === 580 &&
+        invoice.amount_paid === monthlyAmount &&
         /^sub_[A-Za-z0-9]+$/.test(subId || ''),
     );
     const subscription = await stripe.subscriptions.retrieve(subId);
@@ -78,7 +80,7 @@ export async function processStripeEvent(event, { stripe, db }, config) {
         order.kind === 'subscription' &&
         order.stripe_session_id &&
         order.expected_price_id === config.monthlyPrice &&
-        order.expected_amount === 580 &&
+        order.expected_amount === monthlyAmount &&
         order.currency === 'jpy',
     );
     const session = await stripe.checkout.sessions.retrieve(
@@ -107,7 +109,7 @@ export async function processStripeEvent(event, { stripe, db }, config) {
         payments.data?.length === 1 &&
         payments.data[0].livemode === (config.livemode === true) &&
         payments.data[0].status === 'paid' &&
-        payments.data[0].amount_paid === 580 &&
+        payments.data[0].amount_paid === monthlyAmount &&
         payments.data[0].currency === 'jpy' &&
         payments.data[0].payment?.type === 'payment_intent',
     );

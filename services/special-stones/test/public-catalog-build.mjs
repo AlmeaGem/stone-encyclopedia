@@ -18,7 +18,8 @@ assert.match(hub, /天然石7種類を厳選/);
 assert.match(catalog, /chapter-one\//);
 assert.match(catalog, /記事一覧/);
 assert.match(catalog, /MORE STORIES TO COME/);
-assert.match(catalog, /150/);
+assert.match(catalog, /180/);
+assert.doesNotMatch(catalog, /(?:150|580)円/);
 assert.match(chapter, /この先で明かされる、宝石の秘密/);
 assert.doesNotMatch(chapter, /\/members\/\?view=store/);
 const fifth = read('special-stones/chapter-five/index.html');
@@ -43,6 +44,9 @@ assert.ok(existsSync(join(root, 'special-stones/06_chapter_protection.svg')));
 for (const slug of ['one', 'two', 'three', 'four', 'five', 'six', 'seven']) {
   const html = read('special-stones/chapter-' + slug + '/index.html');
   assert.equal((html.match(/本編の内容を見る/g) || []).length, 1);
+  assert.match(html, /180円/);
+  assert.match(html, /620円/);
+  assert.doesNotMatch(html, /(?:150|580)円/);
 }
 const seventh = read('special-stones/chapter-seven/index.html');
 assert.match(catalog, /chapter-seven\//);
@@ -62,6 +66,9 @@ assert.match(eighth, /十四の宝石、十四の美意識/);
 assert.match(eighth, /ピンクダイヤモンド/);
 assert.match(eighth, /レッドスピネル/);
 assert.match(eighth, /パール/);
+assert.match(eighth, /180円/);
+assert.match(eighth, /620円/);
+assert.doesNotMatch(eighth, /(?:150|580)円/);
 assert.equal((eighth.match(/本編の内容を見る/g) || []).length, 1);
 assert.doesNotMatch(eighth, /\/members\/\?view=store/);
 function walk(p) {
