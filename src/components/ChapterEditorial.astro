@@ -16,7 +16,12 @@ const { label, heading, intro, tone, cards } = Astro.props;
   <div class="ornament" aria-hidden="true">
     <span></span>
     <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
-      <path d="M20 3 35 15 20 37 5 15Z M5 15H35 M12 15 20 37 28 15 20 3Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+      <path
+        d="M20 3 35 15 20 37 5 15Z M5 15H35 M12 15 20 37 28 15 20 3Z"
+        stroke="currentColor"
+        stroke-width="1.1"
+        stroke-linejoin="round"
+      />
     </svg>
     <span></span>
   </div>
@@ -26,13 +31,40 @@ const { label, heading, intro, tone, cards } = Astro.props;
   <div class="editorial-cards">
     {cards.map(([english, title, copy], index) => (
       <article>
-        <svg class="detail-motif" viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+        <svg
+          class="detail-motif"
+          viewBox="0 0 48 48"
+          width="44"
+          height="44"
+          fill="none"
+          aria-hidden="true"
+        >
           {index === 0 ? (
-            <path d="M24 5 41 18 24 43 7 18Z M7 18H41 M15 18 24 43 33 18 24 5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <path
+              d="M24 5 41 18 24 43 7 18Z M7 18H41 M15 18 24 43 33 18 24 5Z"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
           ) : index === 1 ? (
-            <g stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-35 24 24)"/><path d="M24 12V36M12 24H36"/></g>
+            <g stroke="currentColor" stroke-width="1.2">
+              <circle cx="24" cy="24" r="15" />
+              <ellipse
+                cx="24"
+                cy="24"
+                rx="20"
+                ry="8"
+                transform="rotate(-35 24 24)"
+              />
+              <path d="M24 12V36M12 24H36" />
+            </g>
           ) : (
-            <path d="M24 4 27 18 41 24 27 29 24 44 21 29 7 24 21 18Z M38 5V15M33 10H43" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <path
+              d="M24 4 27 18 41 24 27 29 24 44 21 29 7 24 21 18Z M38 5V15M33 10H43"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
           )}
         </svg>
         <p class="card-label">{english}</p>
@@ -68,7 +100,9 @@ const { label, heading, intro, tone, cards } = Astro.props;
   }
   .editorial-label,
   .card-label {
-    font: 11px/1.6 Georgia, serif;
+    font:
+      11px/1.6 Georgia,
+      serif;
     letter-spacing: 0.13em;
     color: var(--accent);
   }

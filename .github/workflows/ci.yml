@@ -21,15 +21,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Diagnose refreshed preview formatting
-        run: |
-          npx --no-install prettier --write src/components/ChapterEditorial.astro src/pages/special-stones/chapter-one.astro src/pages/special-stones/chapter-two.astro src/pages/special-stones/chapter-three.astro src/pages/special-stones/chapter-four.astro src/pages/special-stones/chapter-five.astro src/pages/special-stones/chapter-six.astro services/special-stones/test/public-catalog-build.mjs
-          git diff -- src/components/ChapterEditorial.astro src/pages/special-stones/chapter-one.astro src/pages/special-stones/chapter-two.astro src/pages/special-stones/chapter-three.astro src/pages/special-stones/chapter-four.astro src/pages/special-stones/chapter-five.astro src/pages/special-stones/chapter-six.astro services/special-stones/test/public-catalog-build.mjs
-          git restore -- src/components/ChapterEditorial.astro src/pages/special-stones/chapter-one.astro src/pages/special-stones/chapter-two.astro src/pages/special-stones/chapter-three.astro src/pages/special-stones/chapter-four.astro src/pages/special-stones/chapter-five.astro src/pages/special-stones/chapter-six.astro services/special-stones/test/public-catalog-build.mjs
       - run: npm run lint
       - run: npm run validate
       - run: npm test
       - run: npm run build
+      - name: Verify Special Stones preview galleries and access gates
+        run: node services/special-stones/test/public-catalog-build.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run prototype:diagnosis:test -- --reporter=list,github
       - run: npm run prototype:best-seven:test -- --reporter=list,github

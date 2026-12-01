@@ -55,7 +55,10 @@ for (const chapter of specialChapters.slice(0, 6)) {
   assert.match(html, /chapter-editorial/);
   assert.match(html, /editorial-group-title/);
   assert.doesNotMatch(html, /画像準備中/);
-  const rendered = Array.from(html.matchAll(/data-preview-gem="([^"]+)"/g), (m) => m[1]);
+  const rendered = Array.from(
+    html.matchAll(/data-preview-gem="([^"]+)"/g),
+    (m) => m[1],
+  );
   assert.deepEqual(rendered.sort(), chapter.preview.map((g) => g.slug).sort());
   assert.doesNotMatch(html, /\/members\/\?view=store/);
 }

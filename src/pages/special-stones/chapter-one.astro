@@ -33,43 +33,30 @@ if (salesRequested && !salesEnabled) {
   throw new Error('Special Stones release prerequisites are missing');
 }
 const editorial = {
-  "label": "THE ROYAL JEWELS",
-  "heading": "三つの色が、ひとつの願いを物語る。",
-  "intro": "青・赤・緑。それぞれが異なる美しさと象徴を持つ三つの宝石を、ひとつの物語として楽しむ特集です。",
-  "tone": [
-    "#875e4b",
-    "#e3cbb7",
-    "#f9eee3",
-    "#f3e3df",
-    "#e8eee7"
+  label: 'THE ROYAL JEWELS',
+  heading: '三つの色が、ひとつの願いを物語る。',
+  intro:
+    '青・赤・緑。それぞれが異なる美しさと象徴を持つ三つの宝石を、ひとつの物語として楽しむ特集です。',
+  tone: ['#875e4b', '#e3cbb7', '#f9eee3', '#f3e3df', '#e8eee7'],
+  cards: [
+    [
+      'SAPPHIRE',
+      '凛とした青に惹かれて',
+      '深い青のサファイアは、知性や誠実さ、成功を象徴する石として親しまれています。華やかさとは異なる、静かな存在感を味わって。',
+    ],
+    [
+      'RUBY',
+      '心に残る、赤の魅力',
+      '鮮烈な赤から深みのある赤まで、ルビーの色彩は実に豊か。情熱や魅力をテーマに、青い宝石との対比にも注目します。',
+    ],
+    [
+      'EMERALD',
+      '豊かさを育てる緑',
+      'エメラルドの奥行きある緑は、愛や繁栄の象徴。色の違いだけでなく、三つの宝石を組み合わせる楽しさにも触れます。',
+    ],
   ],
-  "cards": [
-    [
-      "SAPPHIRE",
-      "凛とした青に惹かれて",
-      "深い青のサファイアは、知性や誠実さ、成功を象徴する石として親しまれています。華やかさとは異なる、静かな存在感を味わって。"
-    ],
-    [
-      "RUBY",
-      "心に残る、赤の魅力",
-      "鮮烈な赤から深みのある赤まで、ルビーの色彩は実に豊か。情熱や魅力をテーマに、青い宝石との対比にも注目します。"
-    ],
-    [
-      "EMERALD",
-      "豊かさを育てる緑",
-      "エメラルドの奥行きある緑は、愛や繁栄の象徴。色の違いだけでなく、三つの宝石を組み合わせる楽しさにも触れます。"
-    ]
-  ]
 };
-const galleryGroups = [
-  [
-    "01",
-    "王侯を魅了した三大宝石",
-    0,
-    3
-  ]
-] as const;
-
+const galleryGroups = [['01', '王侯を魅了した三大宝石', 0, 3]] as const;
 ---
 
 <Page
@@ -103,7 +90,9 @@ const galleryGroups = [
         </h1>
         <p class="royal-lead">青・赤・緑。三つの宝石に秘められた物語。</p>
         <p class="article-meta">無料紹介 · 本編180円（税込・買い切り）</p>
-        <a class="royal-preview-link" href="#reveal-title">この章の内容を見る ↓</a>
+        <a class="royal-preview-link" href="#reveal-title">
+          この章の内容を見る ↓
+        </a>
       </div>
     </header>
     <div class="special-copy">
@@ -135,20 +124,22 @@ const galleryGroups = [
       <p class="gallery-note">掲載画像は石の特徴を表現したイメージです。</p>
       {galleryGroups.map(([number, title, from, to]) => (
         <section class="editorial-gem-group">
-          <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
+          <h3 class="editorial-group-title">
+            <span aria-hidden="true">✧</span> {number} · {title}
+          </h3>
           <div class="special-gem-grid">
-        {gems.slice(from, to).map((g) => (
-          <article data-preview-gem={g.slug}>
-            {g.stone && (
-              <div class="gem-visual">
-                <Visual stone={g.stone} />
-              </div>
-            )}
-            <h3>{g.name}</h3>
-            <p>{g.theme}</p>
-          </article>
-        ))}
-      </div>
+            {gems.slice(from, to).map((g) => (
+              <article data-preview-gem={g.slug}>
+                {g.stone && (
+                  <div class="gem-visual">
+                    <Visual stone={g.stone} />
+                  </div>
+                )}
+                <h3>{g.name}</h3>
+                <p>{g.theme}</p>
+              </article>
+            ))}
+          </div>
         </section>
       ))}
       <a class="gallery-more" href="#reveal-title">
@@ -722,7 +713,9 @@ const galleryGroups = [
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
-  .special-chapter { max-width: 940px; }
+  .special-chapter {
+    max-width: 940px;
+  }
   .royal-hero {
     display: grid;
     grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
@@ -734,35 +727,104 @@ const galleryGroups = [
     border-radius: 12px;
     background: linear-gradient(135deg, #eeded0, #fffdf9 48%, #e9d2bb);
   }
-  .royal-hero > .special-eyebrow { grid-column: 1 / -1; }
-  .royal-hero .special-cover { width: 100%; margin: 0; }
+  .royal-hero > .special-eyebrow {
+    grid-column: 1 / -1;
+  }
+  .royal-hero .special-cover {
+    width: 100%;
+    margin: 0;
+  }
   .royal-hero h1,
   .royal-hero .article-meta,
-  .royal-hero div > .special-eyebrow { text-align: left; }
-  .royal-hero h1 { color: #754b3c; }
-  .royal-lead { font-size: 15px; line-height: 1.8; }
-  .royal-preview-link { display: inline-block; padding: 12px 18px; border: 1px solid #b88a72; border-radius: 8px; color: #754b3c; text-decoration: none; background: #f3e1d1; }
-  .special-offer { border: 1px solid #d4b49e; border-radius: 12px; }
-  .bonus-grid > div:nth-child(3n + 2) { background: #f5ebda; }
-  .bonus-grid > div:nth-child(3n) { background: #f4e6e4; }
+  .royal-hero div > .special-eyebrow {
+    text-align: left;
+  }
+  .royal-hero h1 {
+    color: #754b3c;
+  }
+  .royal-lead {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .royal-preview-link {
+    display: inline-block;
+    padding: 12px 18px;
+    border: 1px solid #b88a72;
+    border-radius: 8px;
+    color: #754b3c;
+    text-decoration: none;
+    background: #f3e1d1;
+  }
+  .special-offer {
+    border: 1px solid #d4b49e;
+    border-radius: 12px;
+  }
+  .bonus-grid > div:nth-child(3n + 2) {
+    background: #f5ebda;
+  }
+  .bonus-grid > div:nth-child(3n) {
+    background: #f4e6e4;
+  }
   @media (max-width: 640px) {
-    .royal-hero { grid-template-columns: 1fr; gap: 14px; padding: 18px; text-align: center; }
-    .royal-hero .special-cover { max-width: 210px; margin: auto; }
+    .royal-hero {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .royal-hero .special-cover {
+      max-width: 210px;
+      margin: auto;
+    }
     .royal-hero h1,
     .royal-hero .article-meta,
-    .royal-hero div > .special-eyebrow { text-align: center; }
+    .royal-hero div > .special-eyebrow {
+      text-align: center;
+    }
   }
-  .editorial-gem-group { margin: 22px 0; text-align: left; }
-  .editorial-group-title { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 0 0 10px; background: #f9eee3; color: #875e4b; font: 500 15px/1.6 'Shippori Mincho', serif; border-radius: 7px; }
-  .editorial-gem-group:nth-of-type(2) .editorial-group-title { background: #f3e3df; }
-  .editorial-gem-group:nth-of-type(3) .editorial-group-title { background: #e8eee7; }
-  .editorial-gem-group:nth-of-type(4) .editorial-group-title { background: #f3e3df; }
-  .editorial-gem-group .special-gem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
-  .editorial-gem-group:first-of-type .special-gem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .editorial-gem-group:first-of-type .gem-visual { max-width: 180px; }
+  .editorial-gem-group {
+    margin: 22px 0;
+    text-align: left;
+  }
+  .editorial-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin: 0 0 10px;
+    background: #f9eee3;
+    color: #875e4b;
+    font:
+      500 15px/1.6 'Shippori Mincho',
+      serif;
+    border-radius: 7px;
+  }
+  .editorial-gem-group:nth-of-type(2) .editorial-group-title {
+    background: #f3e3df;
+  }
+  .editorial-gem-group:nth-of-type(3) .editorial-group-title {
+    background: #e8eee7;
+  }
+  .editorial-gem-group:nth-of-type(4) .editorial-group-title {
+    background: #f3e3df;
+  }
+  .editorial-gem-group .special-gem-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+  .editorial-gem-group:first-of-type .special-gem-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editorial-gem-group:first-of-type .gem-visual {
+    max-width: 180px;
+  }
   @media (max-width: 640px) {
     .editorial-gem-group .special-gem-grid,
-    .editorial-gem-group:first-of-type .special-gem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .editorial-gem-group:first-of-type .gem-visual { max-width: 116px; }
+    .editorial-gem-group:first-of-type .special-gem-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .editorial-gem-group:first-of-type .gem-visual {
+      max-width: 116px;
+    }
   }
 </style>

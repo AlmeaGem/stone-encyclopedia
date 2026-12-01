@@ -45,61 +45,35 @@ const features = [
   ['10', '守りを象徴する色と模様', '目を思わせる模様や深い色彩を見比べる。'],
 ];
 const editorial = {
-  "label": "THE ATELIER OF PROTECTION",
-  "heading": "黒い宝石には、いくつもの光がある。",
-  "intro": "漆黒の宝石と、深い色彩や模様を持つ石。守りの伝承だけでなく、材質、光沢、造形という宝石そのものの魅力も楽しむ特集です。",
-  "tone": [
-    "#626376",
-    "#c7c6d4",
-    "#eeedf4",
-    "#e4e3ed",
-    "#ebe6d9"
+  label: 'THE ATELIER OF PROTECTION',
+  heading: '黒い宝石には、いくつもの光がある。',
+  intro:
+    '漆黒の宝石と、深い色彩や模様を持つ石。守りの伝承だけでなく、材質、光沢、造形という宝石そのものの魅力も楽しむ特集です。',
+  tone: ['#626376', '#c7c6d4', '#eeedf4', '#e4e3ed', '#ebe6d9'],
+  cards: [
+    [
+      'BLACK JEWELS',
+      '漆黒を纏う美しさ',
+      'ブラックダイヤモンド、モリオン、オブシディアン。黒い色という共通点があっても、鉱物や天然ガラスとしての特徴は異なります。',
+    ],
+    [
+      'AMULET',
+      '時代を超えるお守り文化',
+      '天眼石の目を思わせる模様や、ラピスラズリなどにまつわる守護の伝承。古くから人々が石に重ねてきた願いを紐解きます。',
+    ],
+    [
+      'BOUNDARIES',
+      '自分のための守りを選ぶ',
+      '破邪・浄化・防御・反射・断絶という五つの象徴。身につける石と空間に置く石の楽しみ方を本編で紹介します。',
+    ],
   ],
-  "cards": [
-    [
-      "BLACK JEWELS",
-      "漆黒を纏う美しさ",
-      "ブラックダイヤモンド、モリオン、オブシディアン。黒い色という共通点があっても、鉱物や天然ガラスとしての特徴は異なります。"
-    ],
-    [
-      "AMULET",
-      "時代を超えるお守り文化",
-      "天眼石の目を思わせる模様や、ラピスラズリなどにまつわる守護の伝承。古くから人々が石に重ねてきた願いを紐解きます。"
-    ],
-    [
-      "BOUNDARIES",
-      "自分のための守りを選ぶ",
-      "破邪・浄化・防御・反射・断絶という五つの象徴。身につける石と空間に置く石の楽しみ方を本編で紹介します。"
-    ]
-  ]
 };
 const galleryGroups = [
-  [
-    "01",
-    "漆黒の光を纏う三大ストーン",
-    0,
-    3
-  ],
-  [
-    "02",
-    "守りと境界を象徴する石",
-    3,
-    7
-  ],
-  [
-    "03",
-    "護符と伝承にまつわる石",
-    7,
-    11
-  ],
-  [
-    "04",
-    "個性ある色彩と守りの象徴",
-    11,
-    14
-  ]
+  ['01', '漆黒の光を纏う三大ストーン', 0, 3],
+  ['02', '守りと境界を象徴する石', 3, 7],
+  ['03', '護符と伝承にまつわる石', 7, 11],
+  ['04', '個性ある色彩と守りの象徴', 11, 14],
 ] as const;
-
 ---
 
 <Page
@@ -161,37 +135,39 @@ const galleryGroups = [
       <p class="image-note">掲載画像は石の特徴を表現したイメージです。</p>
       {galleryGroups.map(([number, title, from, to]) => (
         <section class="editorial-gem-group">
-          <h3 class="editorial-group-title"><span aria-hidden="true">✧</span> {number} · {title}</h3>
+          <h3 class="editorial-group-title">
+            <span aria-hidden="true">✧</span> {number} · {title}
+          </h3>
           <div class="gem-grid">
-        {gems.slice(from, to).map((g) => (
-          <article data-preview-gem={g.slug}>
-            {g.imageReady ? (
-              <div class="gem-visual">
-                <img
-                  src={pathTo('special-stones/' + g.slug + '.png')}
-                  alt={g.name + 'のイメージ画像'}
-                  width="1024"
-                  height="1024"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            ) : g.stone ? (
-              <div class="gem-visual">
-                <Visual stone={g.stone} />
-              </div>
-            ) : (
-              <div class="gem-visual rose-placeholder">
-                <p>専用画像準備中</p>
-              </div>
-            )}
-            <div>
-              <h3>{g.name}</h3>
-              <p>{g.theme}</p>
-            </div>
-          </article>
-        ))}
-      </div>
+            {gems.slice(from, to).map((g) => (
+              <article data-preview-gem={g.slug}>
+                {g.imageReady ? (
+                  <div class="gem-visual">
+                    <img
+                      src={pathTo('special-stones/' + g.slug + '.png')}
+                      alt={g.name + 'のイメージ画像'}
+                      width="1024"
+                      height="1024"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                ) : g.stone ? (
+                  <div class="gem-visual">
+                    <Visual stone={g.stone} />
+                  </div>
+                ) : (
+                  <div class="gem-visual rose-placeholder">
+                    <p>専用画像準備中</p>
+                  </div>
+                )}
+                <div>
+                  <h3>{g.name}</h3>
+                  <p>{g.theme}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       ))}
       <a class="gem-more" href="#rose-contents">
@@ -781,19 +757,55 @@ const galleryGroups = [
       margin-bottom: 5px;
     }
   }
-  .editorial-gem-group { margin: 22px 0; text-align: left; }
-  .editorial-group-title { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 0 0 10px; background: #eeedf4; color: #626376; font: 500 15px/1.6 'Shippori Mincho', serif; border-radius: 7px; }
-  .editorial-gem-group:nth-of-type(2) .editorial-group-title { background: #e4e3ed; }
-  .editorial-gem-group:nth-of-type(3) .editorial-group-title { background: #ebe6d9; }
-  .editorial-gem-group:nth-of-type(4) .editorial-group-title { background: #e4e3ed; }
-  .editorial-gem-group .gem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
-  .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .editorial-gem-group:first-of-type .gem-visual { max-width: 180px; }
-  .feature-grid article:nth-child(3n + 2) { background: #e4e3ed; }
-  .feature-grid article:nth-child(3n) { background: #ebe6d9; }
+  .editorial-gem-group {
+    margin: 22px 0;
+    text-align: left;
+  }
+  .editorial-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin: 0 0 10px;
+    background: #eeedf4;
+    color: #626376;
+    font:
+      500 15px/1.6 'Shippori Mincho',
+      serif;
+    border-radius: 7px;
+  }
+  .editorial-gem-group:nth-of-type(2) .editorial-group-title {
+    background: #e4e3ed;
+  }
+  .editorial-gem-group:nth-of-type(3) .editorial-group-title {
+    background: #ebe6d9;
+  }
+  .editorial-gem-group:nth-of-type(4) .editorial-group-title {
+    background: #e4e3ed;
+  }
+  .editorial-gem-group .gem-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+  .editorial-gem-group:first-of-type .gem-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editorial-gem-group:first-of-type .gem-visual {
+    max-width: 180px;
+  }
+  .feature-grid article:nth-child(3n + 2) {
+    background: #e4e3ed;
+  }
+  .feature-grid article:nth-child(3n) {
+    background: #ebe6d9;
+  }
   @media (max-width: 640px) {
     .editorial-gem-group .gem-grid,
-    .editorial-gem-group:first-of-type .gem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .editorial-gem-group:first-of-type .gem-visual { max-width: 116px; }
+    .editorial-gem-group:first-of-type .gem-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .editorial-gem-group:first-of-type .gem-visual {
+      max-width: 116px;
+    }
   }
 </style>
