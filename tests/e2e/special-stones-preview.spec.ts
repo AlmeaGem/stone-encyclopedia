@@ -10,6 +10,7 @@ const chapters = [
   'seven',
   'eight',
   'nine',
+  'ten',
 ];
 for (const [index, chapter] of chapters.entries()) {
   test(

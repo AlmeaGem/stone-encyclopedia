@@ -833,6 +833,90 @@ export const specialChapters = Object.freeze([
       '六つの財運、緑の宝石比較、十四の組み合わせ、仕事の場面別コーディネートとミニ診断',
     illustrations: [],
   },
+  {
+    id: 'chapter-ten',
+    number: '10',
+    title: '見えない世界を照らす、覚醒の宝石たち',
+    headline: '心の奥にある声を聞き、まだ知らない自分へ。',
+    description:
+      'フェナカイト・ダンビュライト・ペタライトを中心に、十二種の透明石や希少鉱物の特徴、象徴、選び方を紹介する宝石特集。',
+    cover: 'special-stones/10_chapter_awakening.jpg',
+    width: 900,
+    height: 1200,
+    price: 180,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['直感・明晰さ', '静寂・精神性', '転換・成長'],
+    intro: [
+      '透明な宝石を見つめると、同じように見える結晶にも、それぞれ異なる光と個性があることに気づきます。',
+      '水晶に似たフェナカイト。繊細な光を宿すダンビュライト。葉にちなむ名を持つペタライト。「覚醒」や「高次元」という言葉の奥には、どんな宝石の物語があるのでしょうか。',
+      '十二の鉱物を巡りながら、自分の感覚を大切にするための一粒を探す特集です。',
+    ],
+    preview: [
+      {
+        name: 'フェナカイト',
+        theme: '明晰さ・本質',
+        slug: 'phenakite',
+      },
+      {
+        name: 'ダンビュライト',
+        theme: '静寂・余白',
+        slug: 'danburite',
+      },
+      {
+        name: 'ペタライト',
+        theme: '転換・自由',
+        slug: 'petalite',
+      },
+      {
+        name: 'スコレサイト',
+        theme: '静かなつながり',
+        slug: 'scolecite',
+      },
+      {
+        name: 'ナトロライト',
+        theme: '順序・整理',
+        slug: 'natrolite',
+      },
+      {
+        name: 'セレスタイト',
+        theme: '視野・静けさ',
+        slug: 'celestite',
+      },
+      {
+        name: 'アポフィライト',
+        theme: '透明な視点',
+        slug: 'apophyllite',
+      },
+      {
+        name: 'ユークレース',
+        theme: '強さと繊細さ',
+        slug: 'euclase',
+      },
+      {
+        name: 'ハンベルジャイト',
+        theme: '好奇心',
+        slug: 'hambergite',
+      },
+      {
+        name: 'ゴシェナイト',
+        theme: '素直さ',
+        slug: 'goshenite',
+      },
+      {
+        name: 'アイオライト',
+        theme: '方向・視点',
+        slug: 'iolite',
+      },
+      {
+        name: 'カイヤナイト',
+        theme: '選択の軸',
+        slug: 'kyanite',
+      },
+    ],
+    bonus: '十二石の保存版比較、四つの選び方、六つの組み合わせと選択式ミニ診断',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);

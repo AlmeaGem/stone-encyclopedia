@@ -66,8 +66,7 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     --preview-second: #f5e0e5;
     --preview-third: #f3e8df;
   }
-  .chapter-preview[data-chapter='chapter-five'],
-  .chapter-preview[data-chapter='chapter-ten'] {
+  .chapter-preview[data-chapter='chapter-five'] {
     --preview-accent: #79618e;
     --preview-line: #d5c7e6;
     --preview-wash: #f1e9f8;
@@ -94,6 +93,13 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     --preview-wash: #e6eee1;
     --preview-second: #f4ebd6;
     --preview-third: #e5edf0;
+  }
+  .chapter-preview[data-chapter='chapter-ten'] {
+    --preview-accent: #354768;
+    --preview-line: #c1cce3;
+    --preview-wash: #edf4f9;
+    --preview-second: #e3e9f5;
+    --preview-third: #e7e3f3;
   }
   article.chapter-preview.wrap[data-chapter] > header {
     display: grid;
