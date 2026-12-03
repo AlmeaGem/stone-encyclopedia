@@ -149,7 +149,10 @@ assert.equal(
 );
 assert.ok(existsSync(join(root, 'special-stones/11_chapter_celestial.jpg')));
 assert.doesNotMatch(eleventh, /画像準備中|表紙準備中/);
-assert.equal(specialChapters.find((c) => c.id === 'chapter-eleven').sellable, false);
+assert.equal(
+  specialChapters.find((c) => c.id === 'chapter-eleven').sellable,
+  false,
+);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
