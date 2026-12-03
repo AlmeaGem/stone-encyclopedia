@@ -1,0 +1,21 @@
+name: Chapter XI format report
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  report:
+    if: github.head_ref == 'feat/special-stones-chapter-eleven'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Print exact formatting diff
+        run: |
+          npx --no-install prettier --write src/pages/special-stones/chapter-eleven.astro services/special-stones/src/production-screen.mjs
+          git diff -- src/pages/special-stones/chapter-eleven.astro
+          node -e "const cp=require('node:child_process'),fs=require('node:fs');const path='services/special-stones/src/production-screen.mjs';const old=cp.execFileSync('git',['show','HEAD:'+path],{encoding:'utf8'});const now=fs.readFileSync(path,'utf8');let start=0;while(start<old.length&&old[start]===now[start])start++;let end=0;while(end<old.length-start&&end<now.length-start&&old[old.length-1-end]===now[now.length-1-end])end++;console.log(JSON.stringify({start,end,oldLength:old.length,newLength:now.length,oldFragment:old.slice(start,old.length-end).slice(0,300),newFragment:now.slice(start,now.length-end).slice(0,300)}));"
