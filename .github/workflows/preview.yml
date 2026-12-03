@@ -127,7 +127,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for chapter in one two three four five six seven eight nine ten; do
+          for chapter in one two three four five six seven eight nine ten eleven; do
             matched=false
             for attempt in 1 2 3 4 5; do
               if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://almeagem.com/special-stones/chapter-${chapter}/?v=${GITHUB_SHA}-${attempt}" -o /tmp/chapter-preview-public.html &&
