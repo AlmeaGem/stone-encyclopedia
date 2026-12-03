@@ -127,9 +127,7 @@ const editorial = {
       )}
       <div>
         <p class="overline">THE ENCHANTED STONES OF NIGHT AND DAY</p>
-        <h1>
-          夜と昼の魔法石
-        </h1>
+        <h1>夜と昼の魔法石</h1>
         <p class="lead">{chapter.headline}</p>
         <p>月の王冠、太陽の王冠、そして双光の秘宝。</p>
         <p class="small">
@@ -154,6 +152,15 @@ const editorial = {
       <div class="relic-grid">
         {principalGems.map((gem, i) => (
           <article>
+            {gem.image && (
+              <img
+                src={pathTo(gem.image)}
+                alt={gem.name + 'のイメージ画像'}
+                width="960"
+                height="960"
+                loading="lazy"
+              />
+            )}
             <span class="sigil" aria-hidden="true">{['☽', '☉', '◐'][i]}</span>
             <p class="overline">{['LUNAR', 'SOLAR', 'ECLIPSE'][i]}</p>
             <h3>{['月の王冠石', '太陽の王冠石', '双光の秘宝'][i]}</h3>
@@ -167,7 +174,9 @@ const editorial = {
       <p class="overline">THE CELESTIAL GRIMOIRE</p>
       <h2>二十五の魔法石、三つの系譜</h2>
       <p>銀の月光、金の陽光、虹の紋章。あなたが惹かれる光はどれでしょう。</p>
-      <p class="small">掲載画像はイメージです。25区分は鉱物種の数ではなく、地色・光学効果・流通名などによる編集上の分類です。</p>
+      <p class="small">
+        掲載画像はイメージです。25区分は鉱物種の数ではなく、地色・光学効果・流通名などによる編集上の分類です。
+      </p>
       {groups.map(([number, title, from, to]) => (
         <section class="gem-group">
           <h3 class="group-title">
@@ -199,6 +208,28 @@ const editorial = {
       <a class="button-link chapter-gallery-cta" href="#celestial-contents">
         本編の内容を見る ↓
       </a>
+    </section>
+    <section class="light-atlas" aria-labelledby="atlas-title">
+      <p class="overline">CELESTIAL ATLAS</p>
+      <h2 id="atlas-title">光が織りなす、天体の魔法暦</h2>
+      <div class="moon-phases">
+        {[
+          ['●', '新月', '始まり'],
+          ['☽', '三日月', '成長'],
+          ['◐', '上弦', '行動'],
+          ['○', '満月', '感謝'],
+          ['◑', '下弦', '手放し'],
+        ].map(([symbol, name, theme]) => (
+          <div>
+            <span class="sigil" aria-hidden="true">{symbol}</span>
+            <strong>{name}</strong>
+            <small>{theme}</small>
+          </div>
+        ))}
+      </div>
+      <p class="small">
+        月相に重ねる願いは本誌独自の象徴です。天体の物理的作用とは異なります。
+      </p>
     </section>
     <ChapterEditorial {...editorial} />
     <section class="features" id="celestial-contents">
@@ -304,6 +335,49 @@ const editorial = {
   .relic-grid h3 {
     color: #f2e9d5;
     font-size: 17px;
+  }
+  .relic-grid img {
+    width: 100%;
+    max-width: 150px;
+    height: auto;
+    border-radius: 5px;
+  }
+  .cover-placeholder {
+    color: #354768;
+  }
+  .light-atlas {
+    padding: 24px 12px;
+    border: 1px solid #bba47b;
+    border-radius: 10px;
+    text-align: center;
+    background: #171f35;
+    color: #f2e9d5;
+  }
+  .light-atlas .overline,
+  .light-atlas h2,
+  .light-atlas .small {
+    color: #e5c995;
+  }
+  .moon-phases {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .moon-phases small {
+    display: block;
+    font-size: 11px;
+  }
+  .gem-group:nth-of-type(1) .group-title {
+    background: #dce3f0;
+    color: #28344e;
+  }
+  .gem-group:nth-of-type(2) .group-title {
+    background: #ead8b7;
+    color: #61411e;
+  }
+  .gem-group:nth-of-type(3) .group-title {
+    background: #e5dcec;
+    color: #48345f;
   }
   .relic-title {
     font-family: 'Shippori Mincho', serif;
