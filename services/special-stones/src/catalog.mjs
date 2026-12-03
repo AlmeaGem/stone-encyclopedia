@@ -917,6 +917,158 @@ export const specialChapters = Object.freeze([
     bonus: '十二石の保存版比較、四つの選び方、六つの組み合わせと選択式ミニ診断',
     illustrations: [],
   },
+  {
+    id: 'chapter-eleven',
+    number: '11',
+    title: '夜と昼の魔法石',
+    headline: '運命を照らす、ふたつの光の秘宝',
+    description:
+      'ムーンストーン、サンストーン、サンムーンストーンを中心に、二十五の掲載区分から月光と陽光の神秘、光学効果、宝石の選び方を紹介する特集。',
+    cover: 'special-stones/11_chapter_celestial.jpg',
+    width: 900,
+    height: 1200,
+    price: 180,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['月光・直感', '陽光・創造', '境界・調和'],
+    intro: [
+      '遥かな昔、世界には、ふたつの光が存在した。',
+      '夜の静寂を照らす、銀色の月。世界に生命を吹き込む、黄金の太陽。',
+      '月は夢と秘密を守り、太陽は勇気と栄光を象徴した。やがて、ふたつの光は地上の宝石に宿り、それぞれ異なる輝きを持つ秘宝となった。',
+      'そして夜と昼が交わるわずかな時間。その境界には、月と太陽、両方の光を宿す不思議な宝石が眠っていた――。',
+      '青い月光、薔薇色の輝き、黄金の煌めき、虹色の紋章。あなたの心を惹きつけるのは、どの光でしょうか。',
+    ],
+    preview: [
+      {
+        name: 'ブルーシラームーンストーン',
+        theme: '直感・神秘',
+        slug: 'blue-schiller-moonstone',
+      },
+      {
+        name: 'ホワイトムーンストーン',
+        theme: '浄化・純粋さ',
+        slug: 'moonstone',
+      },
+      {
+        name: 'ピンクシラームーンストーン',
+        theme: '愛・魅惑',
+        slug: 'pink-schiller-moonstone',
+      },
+      {
+        name: 'ピーチムーンストーン',
+        theme: '愛情・優雅さ',
+        slug: 'peach-moonstone',
+      },
+      {
+        name: 'オレンジムーンストーン',
+        theme: '創造・喜び',
+        slug: 'orange-moonstone',
+      },
+      {
+        name: 'グリーンムーンストーン',
+        theme: '再生・成長',
+        slug: 'green-moonstone',
+      },
+      {
+        name: 'グレームーンストーン',
+        theme: '洞察・静寂',
+        slug: 'gray-moonstone',
+      },
+      {
+        name: 'ブラックムーンストーン',
+        theme: '守護・内省',
+        slug: 'black-moonstone',
+      },
+      {
+        name: 'ブラウンムーンストーン',
+        theme: '安定・成熟',
+        slug: 'brown-moonstone',
+      },
+      {
+        name: 'レインボームーンストーン',
+        theme: '可能性・変容',
+        slug: 'rainbow-moonstone',
+      },
+      {
+        name: 'キャッツアイムーンストーン',
+        theme: '洞察・集中',
+        slug: 'cat-eye-moonstone',
+      },
+      {
+        name: 'スタームーンストーン',
+        theme: '希望・導き',
+        slug: 'star-moonstone',
+      },
+      {
+        name: 'オレンジサンストーン',
+        theme: '自信・生命力',
+        slug: 'orange-sunstone',
+      },
+      {
+        name: 'ゴールデンサンストーン',
+        theme: '繁栄・栄光',
+        slug: 'golden-sunstone',
+      },
+      {
+        name: 'レッドサンストーン',
+        theme: '勝利・情熱',
+        slug: 'red-sunstone',
+      },
+      {
+        name: 'ピンクサンストーン',
+        theme: '華やかさ・魅力',
+        slug: 'pink-sunstone',
+      },
+      {
+        name: 'グリーンサンストーン',
+        theme: '成長・発展',
+        slug: 'green-sunstone',
+      },
+      {
+        name: 'ブルーグリーンサンストーン',
+        theme: '個性・革新',
+        slug: 'blue-green-sunstone',
+      },
+      {
+        name: 'カラーレスサンストーン',
+        theme: '純粋な意志',
+        slug: 'colorless-sunstone',
+      },
+      {
+        name: 'バイカラーサンストーン',
+        theme: '多面性・創造',
+        slug: 'bicolor-sunstone',
+      },
+      {
+        name: 'サンムーンストーン',
+        theme: '統合・調和',
+        slug: 'sun-moonstone',
+      },
+      {
+        name: 'ラブラドライト',
+        theme: '神秘・変容',
+        slug: 'labradorite',
+      },
+      {
+        name: 'スペクトロライト',
+        theme: '才能・個性',
+        slug: 'spectrolite',
+      },
+      {
+        name: 'レインボーラティスサンストーン',
+        theme: '神秘・可能性',
+        slug: 'rainbow-lattice-sunstone',
+      },
+      {
+        name: 'アイオライト',
+        theme: '選択・方向性',
+        slug: 'iolite',
+      },
+    ],
+    bonus:
+      '月と太陽の魔法暦、光学効果、オレゴンサンストーン、保存版比較、十二の組み合わせ、継承者診断',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
