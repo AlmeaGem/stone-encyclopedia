@@ -89,16 +89,8 @@ const editorial = {
     '月光のようなシラー、陽光のような煌めき、幾何学的な虹の紋章。宝石の美しさを、創作の物語と宝石学の両方から読み解きます。',
   tone: ['#57452e', '#bba47b', '#f5eedf', '#e4e8f1', '#eee5ee'],
   cards: [
-    [
-      'LUNAR ARCANA',
-      '月の魔法暦',
-      '月相に重ねた石選びの象徴を巡ります。',
-    ],
-    [
-      'SOLAR FIRE',
-      '太陽の色彩',
-      'オレゴンサンストーンの色と銅の煌めき。',
-    ],
+    ['LUNAR ARCANA', '月の魔法暦', '月相に重ねた石選びの象徴を巡ります。'],
+    ['SOLAR FIRE', '太陽の色彩', 'オレゴンサンストーンの色と銅の煌めき。'],
     [
       'ECLIPSE CODEX',
       '境界の紋章',
@@ -148,7 +140,9 @@ const editorial = {
     </header>
     <div class="intro grimoire">
       <p class="overline">PROLOGUE · THE LEGEND OF TWO LIGHTS</p>
-      <span class="sigil" aria-hidden="true">☽　✧　☉</span>
+      <span class="sigil" aria-hidden="true">
+        ☽　✧　☉
+      </span>
       {chapter.intro.map((p) => (
         <p>{p}</p>
       ))}
@@ -169,7 +163,9 @@ const editorial = {
                 loading="lazy"
               />
             )}
-            <span class="sigil" aria-hidden="true">{['☽', '☉', '◐'][i]}</span>
+            <span class="sigil" aria-hidden="true">
+              {['☽', '☉', '◐'][i]}
+            </span>
             <p class="overline">{['LUNAR', 'SOLAR', 'ECLIPSE'][i]}</p>
             <h3>{['月の王冠石', '太陽の王冠石', '双光の秘宝'][i]}</h3>
             <p>{gem.name}</p>
@@ -229,7 +225,9 @@ const editorial = {
           ['◑', '下弦', '手放し'],
         ].map(([symbol, name, theme]) => (
           <div>
-            <span class="sigil" aria-hidden="true">{symbol}</span>
+            <span class="sigil" aria-hidden="true">
+              {symbol}
+            </span>
             <strong>{name}</strong>
             <small>{theme}</small>
           </div>
@@ -278,7 +276,8 @@ const editorial = {
       )}
     </section>
     <p class="small">
-      物語と称号はALMÉA GEMの創作です。石の象徴は編集上の解釈であり、魔法や願望の実現を保証するものではありません。
+      物語と称号はALMÉA
+      GEMの創作です。石の象徴は編集上の解釈であり、魔法や願望の実現を保証するものではありません。
     </p>
     <ChapterPreviewNav chapterId={chapter.id} />
   </article>
