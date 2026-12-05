@@ -144,15 +144,14 @@ test('chapter eleven aligns relic artwork and gives each family equal card width
     expect(geometry.widthDifference).toBeLessThan(2);
     expect(geometry.overflow).toBe(false);
   }
+  await expect(page.locator('[data-family="II"] .group-title')).toHaveCSS(
+    'background-color',
+    'rgb(239, 224, 196)',
+  );
   await expect(
-    page.locator('[data-family="II"] .group-title'),
-  ).toHaveCSS('background-color', 'rgb(239, 224, 196)');
-  await expect(page.locator('[data-phase="new"] svg circle').first()).toHaveAttribute(
-    'fill',
-    '#171f35',
-  );
-  await expect(page.locator('[data-phase="full"] svg circle').nth(1)).toHaveAttribute(
-    'fill',
-    '#e5c995',
-  );
+    page.locator('[data-phase="new"] svg circle').first(),
+  ).toHaveAttribute('fill', '#171f35');
+  await expect(
+    page.locator('[data-phase="full"] svg circle').nth(1),
+  ).toHaveAttribute('fill', '#e5c995');
 });
