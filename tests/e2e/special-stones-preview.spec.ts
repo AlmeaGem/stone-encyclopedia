@@ -11,6 +11,7 @@ const chapters = [
   'eight',
   'nine',
   'ten',
+  'eleven',
 ];
 for (const [index, chapter] of chapters.entries()) {
   test(
@@ -99,4 +100,21 @@ test('chapter two hero text remains readable on the light background', async ({
   }
   await expect(hero.locator('.lead')).toHaveCSS('color', 'rgb(81, 70, 92)');
   await expect(hero.locator('h1')).toHaveCSS('text-shadow', 'none');
+});
+
+test('chapter eleven has all twenty-five relics and the celestial atlas', async ({
+  page,
+}) => {
+  await page.goto('/special-stones/chapter-eleven/');
+  const preview = page.locator('article.chapter-preview');
+  await expect(preview.locator('[data-preview-gem]')).toHaveCount(25);
+  await expect(preview.locator('.relic-grid article')).toHaveCount(3);
+  await expect(preview.locator('.moon-phases > div')).toHaveCount(5);
+  await expect(preview).not.toContainText('表紙準備中');
+  for (const img of await preview.locator('#chapter-gallery img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
 });

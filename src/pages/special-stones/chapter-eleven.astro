@@ -1,0 +1,645 @@
+---
+import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathTo, launched, canonical } from '../../lib/urls';
+import {
+  chapterById,
+  membershipPrice,
+} from '../../../services/special-stones/src/catalog.mjs';
+import { stones, photoFor } from '../../lib/content';
+
+const chapter = chapterById('chapter-eleven')!;
+const existing = new Set([
+  'moonstone',
+  'pink-schiller-moonstone',
+  'labradorite',
+  'iolite',
+]);
+const coverReady = existsSync(resolve('public', chapter.cover));
+const gems = chapter.preview.map((gem) => {
+  const stone = existing.has(gem.slug)
+    ? stones.find((s) => s.slug === gem.slug)
+    : undefined;
+  const dedicated = 'special-stones/ch11-' + gem.slug + '.webp';
+  const image = existsSync(resolve('public', dedicated))
+    ? dedicated
+    : stone
+      ? photoFor(stone)?.localPath
+      : undefined;
+  return { ...gem, image };
+});
+const groups = [
+  ['I', 'LUNAR RELICS — 月の秘宝', 0, 12],
+  ['II', 'SOLAR RELICS — 太陽の秘宝', 12, 20],
+  ['III', 'ECLIPSE RELICS — 境界の秘宝', 20, 25],
+] as const;
+const titles = [
+  '月の王冠',
+  '白銀の月',
+  '薔薇色の月',
+  '優美なる月',
+  '黄昏の月',
+  '翡翠色の月',
+  '霧の月',
+  '闇夜の月',
+  '大地の月',
+  '虹彩の月',
+  '月の眼',
+  '星を宿す月',
+  '太陽の王冠',
+  '黄金の太陽',
+  '深紅の太陽',
+  '薔薇の太陽',
+  '翠緑の太陽',
+  '蒼き太陽',
+  '透明なる太陽',
+  '双炎の太陽',
+  '双光の秘宝',
+  '境界の守護石',
+  '虹の門番',
+  '天界の紋章',
+  '運命の羅針盤',
+];
+const principalGems = [gems[0], gems[12], gems[20]];
+const features = [
+  ['01', '三つの主宝の伝説', '月、太陽、双光。三つの秘宝を巡る物語。'],
+  ['02', '月の魔法石十二選', '地色、シラー、猫目、星彩を見比べる。'],
+  ['03', '太陽の魔法石八選', '金色、深紅、緑、二色の光を巡る。'],
+  ['04', '境界に眠る五つの秘宝', '虹の紋章と光の方向が変わる宝石。'],
+  ['05', '古き月と太陽の伝承', '神話と史実、現代の象徴を読み分ける。'],
+  ['06', '光の魔法の正体', '長石の光学効果と多色性の違い。'],
+  ['07', '月の魔法暦と太陽の時刻', '天体の周期に重ねた象徴の地図。'],
+  ['08', '秘宝の組み合わせ', '願い別の十二のレシピと扱い方。'],
+  ['09', 'コレクターの秘宝録', '二十五の掲載区分、希少性と品質の比較。'],
+  ['10', '魔法石の継承者診断', '四つの問いから自分の光を見つける。'],
+];
+const membersEnabled =
+  launched &&
+  (import.meta.env.PUBLIC_SPECIAL_STONES_MEMBERS_ENABLED === 'true' ||
+    import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
+  new URL(canonical()).origin === 'https://almeagem.com' &&
+  import.meta.env.BASE_URL === '/';
+const editorial = {
+  label: 'THE SECRETS OF THE GRIMOIRE',
+  heading: '光の奥に、もうひとつの物語。',
+  intro:
+    '月光のようなシラー、陽光のような煌めき、幾何学的な虹の紋章。宝石の美しさを、創作の物語と宝石学の両方から読み解きます。',
+  tone: ['#57452e', '#bba47b', '#f5eedf', '#e4e8f1', '#eee5ee'],
+  cards: [
+    ['LUNAR ARCANA', '月の魔法暦', '月相に重ねた石選びの象徴を巡ります。'],
+    ['SOLAR FIRE', '太陽の色彩', 'オレゴンサンストーンの色と銅の煌めき。'],
+    [
+      'ECLIPSE CODEX',
+      '境界の紋章',
+      'レインボーラティスサンストーンなど、希少石の光の仕組み。',
+    ],
+  ],
+};
+---
+
+<Page
+  title={chapter.title}
+  description={chapter.description}
+  path="special-stones/chapter-eleven/"
+>
+  <article class="celestial wrap chapter-preview" data-chapter={chapter.id}>
+    <nav aria-label="現在地">
+      <a href={pathTo()}>ホーム</a> /{' '}
+      <a href={pathTo('premium/')}>プレミアム</a> /{' '}
+      <a href={pathTo('special-stones/')}>スペシャルストーン</a> / 第十一章
+    </nav>
+    <header class="hero">
+      <p class="overline">ALMÉA GEM · SPECIAL STONES · CHAPTER XI</p>
+      {coverReady ? (
+        <img
+          class="cover"
+          src={pathTo(chapter.cover)}
+          alt={chapter.title + 'の表紙'}
+          width={chapter.width}
+          height={chapter.height}
+          fetchpriority="high"
+        />
+      ) : (
+        <div class="cover cover-placeholder">表紙準備中</div>
+      )}
+      <div>
+        <p class="overline">THE ENCHANTED STONES OF NIGHT AND DAY</p>
+        <h1>夜と昼の魔法石</h1>
+        <p class="lead">{chapter.headline}</p>
+        <p>月の王冠、太陽の王冠、そして双光の秘宝。</p>
+        <p class="small">
+          特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）
+        </p>
+        <a class="button-link chapter-preview-cta" href="#chapter-gallery">
+          登場する宝石を見る ↓
+        </a>
+      </div>
+    </header>
+    <div class="intro grimoire">
+      <p class="overline">PROLOGUE · THE LEGEND OF TWO LIGHTS</p>
+      <span class="sigil" aria-hidden="true">
+        ☽　✧　☉
+      </span>
+      {chapter.intro.map((p) => (
+        <p>{p}</p>
+      ))}
+      <p class="small">ALMÉA GEM オリジナルの創作プロローグ</p>
+    </div>
+    <section class="principal-relics" aria-labelledby="relics-title">
+      <p class="overline">THE THREE RELICS</p>
+      <h2 id="relics-title">三つの主宝</h2>
+      <div class="relic-grid">
+        {principalGems.map((gem, i) => (
+          <article>
+            {gem.image && (
+              <img
+                src={pathTo(gem.image)}
+                alt={gem.name + 'のイメージ画像'}
+                width="960"
+                height="960"
+                loading="lazy"
+              />
+            )}
+            <span class="sigil" aria-hidden="true">
+              {['☽', '☉', '◐'][i]}
+            </span>
+            <p class="overline">{['LUNAR', 'SOLAR', 'ECLIPSE'][i]}</p>
+            <h3>{['月の王冠石', '太陽の王冠石', '双光の秘宝'][i]}</h3>
+            <p>{gem.name}</p>
+            <p>{gem.theme}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="collection" id="chapter-gallery">
+      <p class="overline">THE CELESTIAL GRIMOIRE</p>
+      <h2>二十五の魔法石、三つの系譜</h2>
+      <p>銀の月光、金の陽光、虹の紋章。あなたが惹かれる光はどれでしょう。</p>
+      <p class="small">
+        掲載画像はイメージです。25区分は鉱物種の数ではなく、地色・光学効果・流通名などによる編集上の分類です。
+      </p>
+      {groups.map(([number, title, from, to]) => (
+        <section class="gem-group">
+          <h3 class="group-title">
+            <span aria-hidden="true">✧</span> {number} · {title}
+          </h3>
+          <div class="gem-grid">
+            {gems.slice(from, to).map((gem, index) => (
+              <article class="gem-card" data-preview-gem={gem.slug}>
+                {gem.image ? (
+                  <img
+                    src={pathTo(gem.image)}
+                    alt={gem.name + 'のイメージ画像'}
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="gem-placeholder">画像準備中</div>
+                )}
+                <p class="relic-title">{titles[from + index]}</p>
+                <h4>{gem.name}</h4>
+                <p>{gem.theme}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+      <a class="button-link chapter-gallery-cta" href="#celestial-contents">
+        本編の内容を見る ↓
+      </a>
+    </section>
+    <section class="light-atlas" aria-labelledby="atlas-title">
+      <p class="overline">CELESTIAL ATLAS</p>
+      <h2 id="atlas-title">光が織りなす、天体の魔法暦</h2>
+      <div class="moon-phases">
+        {[
+          ['●', '新月', '始まり'],
+          ['☽', '三日月', '成長'],
+          ['◐', '上弦', '行動'],
+          ['○', '満月', '感謝'],
+          ['◑', '下弦', '手放し'],
+        ].map(([symbol, name, theme]) => (
+          <div>
+            <span class="sigil" aria-hidden="true">
+              {symbol}
+            </span>
+            <strong>{name}</strong>
+            <small>{theme}</small>
+          </div>
+        ))}
+      </div>
+      <p class="small">
+        月相に重ねる願いは本誌独自の象徴です。天体の物理的作用とは異なります。
+      </p>
+    </section>
+    <ChapterEditorial {...editorial} />
+    <section class="features" id="celestial-contents">
+      <p class="overline">INSIDE THE CHAPTER</p>
+      <h2>宝石好きのための、特別な十の物語</h2>
+      <div class="feature-grid">
+        {features.map(([number, title, copy]) => (
+          <article data-feature={number}>
+            <span>{number}</span>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="offer">
+      <p class="overline">CONTINUE THE STORY</p>
+      <h2>物語の続きを開く</h2>
+      <p>秘宝録の次の頁へ。あなたの光を見つける旅を。</p>
+      <p>第十一章の本編は購入者・対象月額会員限定です。</p>
+      <div class="plans">
+        <div>
+          <strong>単品購入</strong>
+          <b>{chapter.price}円</b>
+          <small>税込・買い切り</small>
+        </div>
+        <div>
+          <strong>月額会員</strong>
+          <b>{membershipPrice}円／月</b>
+          <small>税込・対象記事読み放題・自動更新</small>
+        </div>
+      </div>
+      <p class="small">本編の販売は準備中です。</p>
+      {membersEnabled && (
+        <a class="button-link" href={pathTo('members/?view=account')}>
+          会員登録・ログイン →
+        </a>
+      )}
+    </section>
+    <p class="small">
+      物語と称号はALMÉA
+      GEMの創作です。石の象徴は編集上の解釈であり、魔法や願望の実現を保証するものではありません。
+    </p>
+    <ChapterPreviewNav chapterId={chapter.id} />
+  </article>
+</Page>
+
+<style>
+  article.chapter-preview.celestial[data-chapter='chapter-eleven'] {
+    --preview-accent: #50412c;
+    --preview-line: #bba47b;
+    --preview-wash: #eee9dd;
+    --preview-second: #e4e8f1;
+    --preview-third: #eee5ee;
+  }
+  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header {
+    background: radial-gradient(ellipse at top, #37324d, #141c30 76%);
+    border-color: #bba47b;
+    color: #f2e9d5;
+  }
+  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header h1,
+  .hero .overline,
+  .hero .small {
+    color: #f0d6a1;
+  }
+  .grimoire,
+  .principal-relics {
+    border: 1px solid #bba47b;
+    border-radius: 10px;
+    padding: 24px 18px;
+    text-align: center;
+    background: #171f35;
+    color: #f2e9d5;
+  }
+  .grimoire .overline,
+  .grimoire .small,
+  .principal-relics .overline,
+  .principal-relics h2 {
+    color: #e5c995;
+  }
+  .sigil {
+    display: block;
+    font-size: 29px;
+    color: #e5c995;
+  }
+  .relic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .relic-grid article {
+    border: 1px solid #8f7d61;
+    border-radius: 7px;
+    padding: 12px 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .relic-grid article:nth-child(2) {
+    background: #493121;
+  }
+  .relic-grid article:nth-child(3) {
+    background: #392e4c;
+  }
+  .relic-grid h3 {
+    color: #f2e9d5;
+    font-size: 17px;
+  }
+  .relic-grid img {
+    width: 100%;
+    max-width: 150px;
+    height: auto;
+    border-radius: 5px;
+  }
+  .cover-placeholder {
+    color: #354768;
+  }
+  .light-atlas {
+    padding: 24px 12px;
+    border: 1px solid #bba47b;
+    border-radius: 10px;
+    text-align: center;
+    background: #171f35;
+    color: #f2e9d5;
+  }
+  .light-atlas .overline,
+  .light-atlas h2,
+  .light-atlas .small {
+    color: #e5c995;
+  }
+  .moon-phases {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .moon-phases small {
+    display: block;
+    font-size: 11px;
+  }
+  .gem-group:nth-of-type(1) .group-title {
+    background: #dce3f0;
+    color: #28344e;
+  }
+  .gem-group:nth-of-type(2) .group-title {
+    background: #ead8b7;
+    color: #61411e;
+  }
+  .gem-group:nth-of-type(3) .group-title {
+    background: #e5dcec;
+    color: #48345f;
+  }
+  .relic-title {
+    font-family: 'Shippori Mincho', serif;
+  }
+  .celestial {
+    max-width: 940px;
+    padding-block: 24px 60px;
+    color: #273650;
+  }
+  nav,
+  .small {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #465570;
+  }
+  nav a,
+  .back {
+    color: inherit;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    margin: 22px 0 28px;
+    padding: 26px;
+    border: 1px solid #c1cce3;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #edf4f9, #fffdf9 48%, #e3e9f5);
+  }
+  .hero > .overline {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .overline {
+    font:
+      11px/1.7 Georgia,
+      serif;
+    letter-spacing: 0.15em;
+    color: #52638a;
+  }
+  .cover {
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 5px 16px #35476829;
+  }
+  .cover-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3/4;
+    background: #edf4f9;
+    border: 1px solid #c1cce3;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(25px, 4vw, 35px);
+    margin: 12px 0;
+    color: #354768;
+  }
+  h2 {
+    font-size: clamp(21px, 3vw, 26px);
+    margin: 8px 0 20px;
+    color: #354768;
+  }
+  .lead,
+  .intro,
+  .editorial p {
+    font-size: 15px;
+    line-height: 2;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 30px auto;
+  }
+  .button-link {
+    display: inline-block;
+    text-decoration: none;
+    padding: 11px 18px;
+    margin-top: 14px;
+    border: 1px solid #c1cce3;
+    border-radius: 8px;
+    color: #273650;
+    background: linear-gradient(120deg, #dce7f2, #f7f9fc, #d9e1f0);
+  }
+  .collection,
+  .features,
+  .offer,
+  .editorial {
+    margin: 32px 0;
+    text-align: center;
+  }
+  .gem-group {
+    margin: 20px 0;
+    text-align: left;
+  }
+  .group-title {
+    font-size: 15px;
+    background: #edf4f9;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #354768;
+    margin: 0 0 10px;
+  }
+  .gem-group:nth-of-type(2) .group-title {
+    background: #e3e9f5;
+  }
+  .gem-group:nth-of-type(3) .group-title {
+    background: #e7e3f3;
+  }
+  .gem-group:nth-of-type(4) .group-title {
+    background: #e1edf5;
+  }
+  .gem-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gem-grid.principal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gem-card,
+  .feature-grid article,
+  .plans div {
+    min-width: 0;
+    border: 1px solid #c1cce3;
+    border-radius: 9px;
+    background: #fffdf9;
+    padding: 12px;
+  }
+  .gem-card {
+    text-align: center;
+  }
+  .gem-card img,
+  .gem-placeholder {
+    display: block;
+    width: 100%;
+    max-width: 116px;
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    margin: 0 auto 8px;
+  }
+  .principal img,
+  .principal .gem-placeholder {
+    max-width: 180px;
+  }
+  .gem-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: #52638a;
+    background: #edf4f9;
+  }
+  .gem-card h4 {
+    font-size: 14px;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+  }
+  .gem-card p,
+  .feature-grid p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #465570;
+  }
+  .editorial,
+  .features,
+  .offer {
+    padding: 25px 18px;
+    border: 1px solid #c1cce3;
+    border-radius: 10px;
+    background: linear-gradient(130deg, #edf4f9, #fffdf9, #e3e9f5);
+  }
+  .feature-grid,
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .feature-grid {
+    text-align: left;
+  }
+  .feature-grid article:nth-child(3n + 2) {
+    background: #e3e9f5;
+  }
+  .feature-grid article:nth-child(3n) {
+    background: #e7e3f3;
+  }
+  .feature-grid span {
+    color: #52638a;
+    font:
+      20px Georgia,
+      serif;
+  }
+  .feature-grid h3 {
+    font-size: 16px;
+    margin: 6px 0;
+  }
+  .plans {
+    max-width: 620px;
+    margin: 20px auto;
+  }
+  .plans div {
+    display: grid;
+    gap: 6px;
+  }
+  .plans b {
+    font-size: 18px;
+    color: #354768;
+  }
+  .plans small {
+    font-size: 12px;
+  }
+  @media (max-width: 640px) {
+    .relic-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .cover {
+      max-width: 210px;
+      margin: auto;
+    }
+    .gem-grid,
+    .gem-grid.principal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gem-card {
+      padding: 9px 6px;
+    }
+    .gem-card img,
+    .gem-placeholder {
+      max-width: 116px;
+    }
+    .feature-grid {
+      gap: 8px;
+    }
+    .feature-grid article {
+      padding: 10px;
+    }
+    .plans {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

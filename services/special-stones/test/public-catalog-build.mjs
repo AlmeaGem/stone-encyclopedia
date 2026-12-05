@@ -137,6 +137,53 @@ assert.equal(
   12,
 );
 assert.ok(existsSync(join(root, 'special-stones/10_chapter_awakening.jpg')));
+const eleventh = read('special-stones/chapter-eleven/index.html');
+assert.match(catalog, /chapter-eleven\//);
+assert.match(eleventh, /夜と昼の魔法石/);
+assert.match(eleventh, /運命を照らす、ふたつの光の秘宝/);
+assert.match(eleventh, /二十五の魔法石、三つの系譜/);
+assert.match(eleventh, /CELESTIAL ATLAS/);
+assert.equal(
+  Array.from(eleventh.matchAll(/data-preview-gem="([^"]+)"/g)).length,
+  25,
+);
+const requiredChapterElevenArt = [
+  '11_chapter_celestial.jpg',
+  'ch11-blue-schiller-moonstone.webp',
+  'ch11-peach-moonstone.webp',
+  'ch11-orange-moonstone.webp',
+  'ch11-green-moonstone.webp',
+  'ch11-gray-moonstone.webp',
+  'ch11-black-moonstone.webp',
+  'ch11-brown-moonstone.webp',
+  'ch11-rainbow-moonstone.webp',
+  'ch11-cat-eye-moonstone.webp',
+  'ch11-star-moonstone.webp',
+  'ch11-orange-sunstone.webp',
+  'ch11-golden-sunstone.webp',
+  'ch11-red-sunstone.webp',
+  'ch11-pink-sunstone.webp',
+  'ch11-green-sunstone.webp',
+  'ch11-blue-green-sunstone.webp',
+  'ch11-colorless-sunstone.webp',
+  'ch11-bicolor-sunstone.webp',
+  'ch11-sun-moonstone.webp',
+  'ch11-spectrolite.webp',
+  'ch11-rainbow-lattice-sunstone.webp',
+];
+const missingChapterElevenArt = requiredChapterElevenArt.filter(
+  (name) => !existsSync(join(root, 'special-stones', name)),
+);
+assert.deepEqual(
+  missingChapterElevenArt,
+  [],
+  'Chapter XI artwork missing: ' + missingChapterElevenArt.join(', '),
+);
+assert.doesNotMatch(eleventh, /画像準備中|表紙準備中/);
+assert.equal(
+  specialChapters.find((c) => c.id === 'chapter-eleven').sellable,
+  false,
+);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
