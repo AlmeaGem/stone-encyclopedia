@@ -232,7 +232,12 @@ const editorial = {
       <div class="moon-phases">
         {phaseData.map(([phase, name, theme]) => (
           <div data-phase={phase}>
-            <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <svg
+              viewBox="0 0 64 64"
+              width="64"
+              height="64"
+              aria-hidden="true"
+            >
               <circle cx="32" cy="32" r="25" fill="#171f35" />
               {phase === 'crescent' && (
                 <path
@@ -315,19 +320,19 @@ const editorial = {
 </Page>
 
 <style>
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] {
     --preview-accent: #50412c;
     --preview-line: #bba47b;
     --preview-wash: #eee9dd;
     --preview-second: #e4e8f1;
     --preview-third: #eee5ee;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
     background: radial-gradient(ellipse at top, #37324d, #141c30 76%);
     border-color: #bba47b;
     color: #f2e9d5;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header h1,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header h1,
   .hero .overline,
   .hero .small {
     color: #f0d6a1;
@@ -678,13 +683,13 @@ const editorial = {
     }
   }
   /* Chapter-specific rules: keep the shared navigation and other chapters intact. */
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] {
     --gold: #c5aa77;
     --ivory: #f2e9d5;
     --night: #171f35;
     --preview-second: #efe0c4;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
     grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
     gap: 28px 40px;
     padding: 32px;
@@ -696,11 +701,10 @@ const editorial = {
   .grimoire,
   .principal-relics,
   .light-atlas,
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] .features,
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] .offer {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .features,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .offer {
     position: relative;
-    background:
-      radial-gradient(ellipse at 50% 0%, #35334c, transparent 70%),
+    background: radial-gradient(ellipse at 50% 0%, #35334c, transparent 70%),
       #171f35;
     color: var(--ivory);
     border: 1px solid var(--gold);
@@ -767,7 +771,7 @@ const editorial = {
     --family-wash: #e9e0f0;
     --family-ink: #55416e;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .gem-group
     .group-title {
     background: var(--family-wash);
@@ -777,8 +781,8 @@ const editorial = {
     padding: 12px 14px;
     overflow-wrap: anywhere;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
-    .gem-group
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .gem-group[data-family]
     .gem-grid
     > article {
     flex: 0 0 calc((100% - 30px) / 4);
@@ -786,7 +790,7 @@ const editorial = {
     border-color: var(--family-line);
     background: #fffdf9;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .gem-grid
     .gem-card
     > img {
@@ -832,7 +836,7 @@ const editorial = {
     max-width: 650px;
     margin: 16px auto 0;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     :is(.features, .offer)
     :is(h2, .overline, .small) {
     color: #f0d6a1;
@@ -841,7 +845,7 @@ const editorial = {
     margin: 0 0 22px;
     line-height: 1.85;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .feature-grid
     > article {
     display: grid;
@@ -852,12 +856,12 @@ const editorial = {
     color: var(--ivory);
     padding: 18px 14px;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .feature-grid
     > article:nth-child(3n + 2) {
     background: #403022;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .feature-grid
     > article:nth-child(3n) {
     background: #352d48;
@@ -870,7 +874,7 @@ const editorial = {
   .features .feature-grid span {
     color: #e5c995;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     .offer
     .plans
     > div {
@@ -886,14 +890,14 @@ const editorial = {
   .offer .plans b {
     color: #624822;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven']
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
     :global(.chapter-editorial) {
     background: linear-gradient(130deg, #e0e7f2, #fffdf9 48%, #e9e0f0);
     border-color: var(--gold);
     padding-block: 32px;
   }
   @media (max-width: 640px) {
-    article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header {
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       padding: 22px 14px;
@@ -905,8 +909,8 @@ const editorial = {
     .grimoire,
     .principal-relics,
     .light-atlas,
-    article.chapter-preview.celestial[data-chapter='chapter-eleven'] .features,
-    article.chapter-preview.celestial[data-chapter='chapter-eleven'] .offer {
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .features,
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .offer {
       padding: 24px 12px;
     }
     .relic-grid {
@@ -915,14 +919,14 @@ const editorial = {
     .relic-grid article > p:nth-last-child(2) {
       min-height: 0;
     }
-    article.chapter-preview.celestial[data-chapter='chapter-eleven']
-      .gem-group
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .gem-group[data-family]
       .gem-grid
       > article {
       flex-basis: calc((100% - 10px) / 2);
       padding: 12px 6px;
     }
-    article.chapter-preview.celestial[data-chapter='chapter-eleven']
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
       .gem-grid
       .gem-card
       > img {
