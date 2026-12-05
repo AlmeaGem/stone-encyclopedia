@@ -85,7 +85,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['変容・転機', '再生・成長', '意志・現実化'],
     intro: [
@@ -146,7 +146,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['金運・好機', '仕事・成功', '繁栄・守護'],
     intro: [
@@ -221,7 +221,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['魅力・情熱', '出会い・良縁', '愛・自尊心'],
     intro: [
@@ -306,7 +306,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['強運・好機', '願望実現・転機', '癒し・問題解決'],
     intro: [
@@ -401,7 +401,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['魔除け・破邪', '霊的守護・邪視除け', '悪縁切り'],
     intro: [
@@ -495,7 +495,7 @@ export const specialChapters = Object.freeze([
     width: 1086,
     height: 1448,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['希少な水晶', '成長・自己実現', '共生・光彩'],
     intro: [
@@ -654,7 +654,7 @@ export const specialChapters = Object.freeze([
     width: 900,
     height: 1200,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['美意識・自己価値', '品格・色気', '表現・カリスマ性'],
     intro: [
@@ -749,7 +749,7 @@ export const specialChapters = Object.freeze([
     width: 900,
     height: 1200,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['財産・継承', '事業・成長', '信用・決断'],
     intro: [
@@ -844,7 +844,7 @@ export const specialChapters = Object.freeze([
     width: 900,
     height: 1200,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['直感・明晰さ', '静寂・精神性', '転換・成長'],
     intro: [
@@ -928,7 +928,7 @@ export const specialChapters = Object.freeze([
     width: 900,
     height: 1200,
     price: 180,
-    sellable: false,
+    sellable: true,
     contentSource: 'private-db',
     themes: ['月光・直感', '陽光・創造', '境界・調和'],
     intro: [
