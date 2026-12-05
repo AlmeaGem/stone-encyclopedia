@@ -137,7 +137,8 @@ const editorial = {
         <h1>夜と昼の魔法石</h1>
         <p class="lead">{chapter.headline}</p>
         <p class="hero-description">
-          月の王冠、太陽の王冠、そして双光の秘宝。<br />
+          月の王冠、太陽の王冠、そして双光の秘宝。
+          <br />
           二十五の宝石に宿る光を巡る、魔法書のような物語。
         </p>
         <p class="small">
@@ -232,12 +233,7 @@ const editorial = {
       <div class="moon-phases">
         {phaseData.map(([phase, name, theme]) => (
           <div data-phase={phase}>
-            <svg
-              viewBox="0 0 64 64"
-              width="64"
-              height="64"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
               <circle cx="32" cy="32" r="25" fill="#171f35" />
               {phase === 'crescent' && (
                 <path
@@ -327,12 +323,15 @@ const editorial = {
     --preview-second: #e4e8f1;
     --preview-third: #eee5ee;
   }
-  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header {
     background: radial-gradient(ellipse at top, #37324d, #141c30 76%);
     border-color: #bba47b;
     color: #f2e9d5;
   }
-  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header h1,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header
+    h1,
   .hero .overline,
   .hero .small {
     color: #f0d6a1;
@@ -689,7 +688,8 @@ const editorial = {
     --night: #171f35;
     --preview-second: #efe0c4;
   }
-  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header {
     grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
     gap: 28px 40px;
     padding: 32px;
@@ -701,14 +701,17 @@ const editorial = {
   .grimoire,
   .principal-relics,
   .light-atlas,
-  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .features,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .features,
   article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .offer {
     position: relative;
-    background: radial-gradient(ellipse at 50% 0%, #35334c, transparent 70%),
-      #171f35;
+    background:
+      radial-gradient(ellipse at 50% 0%, #35334c, transparent 70%), #171f35;
     color: var(--ivory);
     border: 1px solid var(--gold);
-    box-shadow: inset 0 0 0 4px #171f35, inset 0 0 0 5px #c5aa774d;
+    box-shadow:
+      inset 0 0 0 4px #171f35,
+      inset 0 0 0 5px #c5aa774d;
     padding: 30px 24px;
   }
   .grimoire {
@@ -897,7 +900,8 @@ const editorial = {
     padding-block: 32px;
   }
   @media (max-width: 640px) {
-    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] > header {
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      > header {
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       padding: 22px 14px;
@@ -909,8 +913,10 @@ const editorial = {
     .grimoire,
     .principal-relics,
     .light-atlas,
-    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .features,
-    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .offer {
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .features,
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .offer {
       padding: 24px 12px;
     }
     .relic-grid {
