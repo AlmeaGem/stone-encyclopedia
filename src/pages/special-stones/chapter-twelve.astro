@@ -1,0 +1,432 @@
+---
+import Page from '../../layouts/Page.astro';
+import ChapterPreviewNav from '../../components/ChapterPreviewNav.astro';
+import ChapterEditorial from '../../components/ChapterEditorial.astro';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathTo, launched, canonical } from '../../lib/urls';
+import {
+  chapterById,
+  membershipPrice,
+} from '../../../services/special-stones/src/catalog.mjs';
+import { stones, photoFor } from '../../lib/content';
+
+const chapter = chapterById('chapter-twelve')!;
+const coverReady = existsSync(resolve('public', chapter.cover));
+const gems = chapter.preview.map((gem) => {
+  const stone = stones.find((s) => s.slug === gem.slug);
+  return { ...gem, image: stone ? photoFor(stone)?.localPath : undefined };
+});
+const groups = [
+  ['I', 'VENUS — 美と愛の宝石', 0, 5],
+  ['II', 'HATHOR — 豊穣と歓喜の宝石', 5, 10],
+  ['III', 'INANNA — 誇りと意志の宝石', 10, 15],
+] as const;
+const features = [
+  ['01', '三つの宝冠の物語', '女神の神話と宝飾文化を巡る。'],
+  ['02', '美と愛の宝石五選', '真珠の白銀と薔薇色の宝石たち。'],
+  ['03', '豊穣と歓喜の宝石五選', '青緑の宝石と生命の彩り。'],
+  ['04', '誇りと意志の宝石五選', '群青と深紅、意志を象徴する宝石。'],
+  ['05', '神話と歴史の宝飾品', '史実と本誌独自の象徴を読み分ける。'],
+  ['06', '三つの宝冠の関係性', '愛・豊かさ・誇りを重ねた図解。'],
+  ['07', '十五の宝石比較', '鉱物・生物由来の宝石、品質と扱い方。'],
+  ['08', '十二の宝飾レシピ', 'テーマに合わせた組み合わせ。'],
+  ['09', '宝石を選ぶ五つの視点', '美しさ、品質、鑑別、保管の知識。'],
+  ['10', 'あなたの宝冠診断', '四つの問いから宝石のテーマを選ぶ。'],
+];
+const membersEnabled =
+  launched &&
+  (import.meta.env.PUBLIC_SPECIAL_STONES_MEMBERS_ENABLED === 'true' ||
+    import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
+  new URL(canonical()).origin === 'https://almeagem.com' &&
+  import.meta.env.BASE_URL === '/';
+const editorial = {
+  label: 'THE ART OF DIVINE JEWELRY',
+  heading: '美しさは、あなた自身のもの。',
+  intro:
+    '真珠の柔らかな光沢、ターコイズの青緑、ラピスラズリの深い青。女神にまつわる美術や歴史を着想源として、宝石そのものの魅力と現代の象徴を読み解きます。',
+  tone: ['#654b52', '#d4b9a5', '#fbf2eb', '#e6f0eb', '#e8e7f3'],
+  cards: [
+    ['VENUS', '海より生まれる美', '美術と真珠の光沢に重ねる愛と美意識。'],
+    ['HATHOR', '歓喜と豊穣の光', '古代エジプトの宝飾文化と青緑の宝石。'],
+    ['INANNA', '群青の宝冠', '古代メソポタミアの物語と自分の意志。'],
+  ],
+};
+---
+
+<Page
+  title={chapter.title}
+  description={chapter.description}
+  path="special-stones/chapter-twelve/"
+>
+  <article class="goddess wrap chapter-preview" data-chapter={chapter.id}>
+    <nav aria-label="現在地">
+      <a href={pathTo()}>ホーム</a> /{' '}
+      <a href={pathTo('premium/')}>プレミアム</a> /{' '}
+      <a href={pathTo('special-stones/')}>スペシャルストーン</a> / 第十二章
+    </nav>
+    <header class="hero">
+      <p class="overline">ALMÉA GEM · SPECIAL STONES · CHAPTER XII</p>
+      {coverReady ? (
+        <img
+          class="cover"
+          src={pathTo(chapter.cover)}
+          alt={chapter.title + 'の表紙'}
+          width={chapter.width}
+          height={chapter.height}
+          fetchpriority="high"
+        />
+      ) : (
+        <div class="cover cover-placeholder">表紙準備中</div>
+      )}
+      <div>
+        <p class="overline">THE CROWNS OF THE GODDESSES</p>
+        <h1>女神と宝石</h1>
+        <p class="lead">{chapter.headline}</p>
+        <p>三つの宝冠と十五の宝石。美と愛、豊穣と誇りの物語。</p>
+        <p class="small">
+          特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）
+        </p>
+        <a class="button-link chapter-preview-cta" href="#chapter-gallery">
+          登場する宝石を見る ↓
+        </a>
+      </div>
+    </header>
+    <div class="intro">
+      {chapter.intro.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+    <section class="collection" id="chapter-gallery">
+      <p class="overline">THE GODDESS COLLECTION</p>
+      <h2>十五の宝石、三つの宝冠</h2>
+      <p>白銀と薔薇色、青緑、群青と深紅。三つの色彩を巡る。</p>
+      <p class="small">掲載画像は宝石の特徴を表現したイメージです。</p>
+      {groups.map(([number, title, from, to]) => (
+        <section class="gem-group">
+          <h3 class="group-title">
+            <span aria-hidden="true">✧</span> {number} · {title}
+          </h3>
+          <div class="gem-grid">
+            {gems.slice(from, to).map((gem) => (
+              <article class="gem-card" data-preview-gem={gem.slug}>
+                {gem.image ? (
+                  <img
+                    src={pathTo(gem.image)}
+                    alt={gem.name + 'のイメージ画像'}
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="gem-placeholder">画像準備中</div>
+                )}
+                <h4>{gem.name}</h4>
+                <p>{gem.theme}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+      <a class="button-link chapter-gallery-cta" href="#goddess-contents">
+        本編の内容を見る ↓
+      </a>
+    </section>
+    <ChapterEditorial {...editorial} />
+    <section class="features" id="goddess-contents">
+      <p class="overline">INSIDE THE CHAPTER</p>
+      <h2>宝石好きのための、特別な十の物語</h2>
+      <div class="feature-grid">
+        {features.map(([number, title, copy]) => (
+          <article data-feature={number}>
+            <span>{number}</span>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="offer">
+      <p class="overline">CONTINUE THE STORY</p>
+      <h2>物語の続きを開く</h2>
+      <p>次に迎えたい一粒を、もっと深く知るために。</p>
+      <p>第十二章の本編は購入者・対象月額会員限定です。</p>
+      <div class="plans">
+        <div>
+          <strong>単品購入</strong>
+          <b>{chapter.price}円</b>
+          <small>税込・買い切り</small>
+        </div>
+        <div>
+          <strong>月額会員</strong>
+          <b>{membershipPrice}円／月</b>
+          <small>税込・対象記事読み放題・自動更新</small>
+        </div>
+      </div>
+      <p class="small">本編の販売は準備中です。</p>
+      {membersEnabled && (
+        <a class="button-link" href={pathTo('members/?view=account')}>
+          会員登録・ログイン →
+        </a>
+      )}
+    </section>
+    <p class="small">
+      石の意味は伝承や象徴的解釈です。特別な能力や願望の実現を保証するものではありません。
+    </p>
+    <ChapterPreviewNav chapterId={chapter.id} />
+  </article>
+</Page>
+
+<style>
+  .goddess {
+    max-width: 940px;
+    padding-block: 24px 60px;
+    color: #51414a;
+  }
+  nav,
+  .small {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #69565c;
+  }
+  nav a,
+  .back {
+    color: inherit;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    margin: 22px 0 28px;
+    padding: 26px;
+    border: 1px solid #d4b9a5;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fbf2eb, #fffdf9 48%, #e6f0eb);
+  }
+  .hero > .overline {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .overline {
+    font:
+      11px/1.7 Georgia,
+      serif;
+    letter-spacing: 0.15em;
+    color: #907252;
+  }
+  .cover {
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 5px 16px #654b5229;
+  }
+  .cover-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3/4;
+    background: #fbf2eb;
+    border: 1px solid #d4b9a5;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(25px, 4vw, 35px);
+    margin: 12px 0;
+    color: #654b52;
+  }
+  h2 {
+    font-size: clamp(21px, 3vw, 26px);
+    margin: 8px 0 20px;
+    color: #654b52;
+  }
+  .lead,
+  .intro,
+  .editorial p {
+    font-size: 15px;
+    line-height: 2;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 30px auto;
+  }
+  .button-link {
+    display: inline-block;
+    text-decoration: none;
+    padding: 11px 18px;
+    margin-top: 14px;
+    border: 1px solid #d4b9a5;
+    border-radius: 8px;
+    color: #51414a;
+    background: linear-gradient(120deg, #f1dfd5, #fff8ee, #e8d9cd);
+  }
+  .collection,
+  .features,
+  .offer,
+  .editorial {
+    margin: 32px 0;
+    text-align: center;
+  }
+  .gem-group {
+    margin: 20px 0;
+    text-align: left;
+  }
+  .group-title {
+    font-size: 15px;
+    background: #fbf2eb;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #654b52;
+    margin: 0 0 10px;
+  }
+  .gem-group:nth-of-type(2) .group-title {
+    background: #e6f0eb;
+  }
+  .gem-group:nth-of-type(3) .group-title {
+    background: #e8e7f3;
+  }
+  .gem-group:nth-of-type(4) .group-title {
+    background: #e6f0eb;
+  }
+  .gem-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gem-grid.principal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gem-card,
+  .feature-grid article,
+  .plans div {
+    min-width: 0;
+    border: 1px solid #d4b9a5;
+    border-radius: 9px;
+    background: #fffdf9;
+    padding: 12px;
+  }
+  .gem-card {
+    text-align: center;
+  }
+  .gem-card img,
+  .gem-placeholder {
+    display: block;
+    width: 100%;
+    max-width: 116px;
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    margin: 0 auto 8px;
+  }
+  .principal img,
+  .principal .gem-placeholder {
+    max-width: 180px;
+  }
+  .gem-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: #907252;
+    background: #fbf2eb;
+  }
+  .gem-card h4 {
+    font-size: 14px;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+  }
+  .gem-card p,
+  .feature-grid p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #69565c;
+  }
+  .editorial,
+  .features,
+  .offer {
+    padding: 25px 18px;
+    border: 1px solid #d4b9a5;
+    border-radius: 10px;
+    background: linear-gradient(130deg, #fbf2eb, #fffdf9, #e6f0eb);
+  }
+  .feature-grid,
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .feature-grid {
+    text-align: left;
+  }
+  .feature-grid article:nth-child(3n + 2) {
+    background: #e6f0eb;
+  }
+  .feature-grid article:nth-child(3n) {
+    background: #e8e7f3;
+  }
+  .feature-grid span {
+    color: #907252;
+    font:
+      20px Georgia,
+      serif;
+  }
+  .feature-grid h3 {
+    font-size: 16px;
+    margin: 6px 0;
+  }
+  .plans {
+    max-width: 620px;
+    margin: 20px auto;
+  }
+  .plans div {
+    display: grid;
+    gap: 6px;
+  }
+  .plans b {
+    font-size: 18px;
+    color: #654b52;
+  }
+  .plans small {
+    font-size: 12px;
+  }
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .cover {
+      max-width: 210px;
+      margin: auto;
+    }
+    .gem-grid,
+    .gem-grid.principal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gem-card {
+      padding: 9px 6px;
+    }
+    .gem-card img,
+    .gem-placeholder {
+      max-width: 116px;
+    }
+    .feature-grid {
+      gap: 8px;
+    }
+    .feature-grid article {
+      padding: 10px;
+    }
+    .plans {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
