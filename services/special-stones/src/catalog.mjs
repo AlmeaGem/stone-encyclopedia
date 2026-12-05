@@ -1069,6 +1069,106 @@ export const specialChapters = Object.freeze([
       '月と太陽の魔法暦、光学効果、オレゴンサンストーン、保存版比較、十二の組み合わせ、継承者診断',
     illustrations: [],
   },
+  {
+    id: 'chapter-twelve',
+    number: '12',
+    title: '女神と宝石',
+    headline: '美と愛、豊穣と誇りを宿す、三つの宝冠',
+    description:
+      'ヴィーナス、ハトホル、イナンナの物語と十五の宝石。神話、宝飾文化、宝石学から、美と愛、豊かさ、自分の意志を巡る特集。',
+    cover: 'special-stones/12_chapter_goddesses.jpg',
+    width: 900,
+    height: 1200,
+    price: 180,
+    sellable: false,
+    contentSource: 'private-db',
+    themes: ['美・愛', '豊穣・歓喜', '誇り・意志'],
+    intro: [
+      '海の白銀、砂漠の青緑、古都の群青。三つの光が導く、女神と宝飾品の物語。',
+      'ヴィーナス、ハトホル、イナンナを着想源として、美と愛、豊かさ、誇りを表す三つの宝冠を巡ります。',
+      '歴史と神話、宝石学、そして本誌独自の象徴を分けながら、十五の宝石の魅力を紐解きます。',
+    ],
+    preview: [
+      {
+        name: 'パール',
+        theme: '美意識・愛情',
+        slug: 'pearl',
+      },
+      {
+        name: 'マザーオブパール',
+        theme: '包容・育む心',
+        slug: 'mother-of-pearl',
+      },
+      {
+        name: 'モルガナイト',
+        theme: '優美・思いやり',
+        slug: 'morganite',
+      },
+      {
+        name: 'ピンクサファイア',
+        theme: '愛・誠実',
+        slug: 'pink-sapphire',
+      },
+      {
+        name: 'ルベライト',
+        theme: '情熱・魅力',
+        slug: 'rubellite',
+      },
+      {
+        name: 'ターコイズ',
+        theme: '歓喜・旅路',
+        slug: 'turquoise',
+      },
+      {
+        name: 'エメラルド',
+        theme: '成長・豊穣',
+        slug: 'emerald',
+      },
+      {
+        name: 'マラカイト',
+        theme: '変化・守り',
+        slug: 'malachite',
+      },
+      {
+        name: 'クリソコラ',
+        theme: '調和・表現',
+        slug: 'chrysocolla',
+      },
+      {
+        name: 'ペリドット',
+        theme: '希望・再生',
+        slug: 'peridot',
+      },
+      {
+        name: 'ラピスラズリ',
+        theme: '誇り・意志',
+        slug: 'lapis-lazuli',
+      },
+      {
+        name: 'カーネリアン',
+        theme: '行動・創造',
+        slug: 'carnelian',
+      },
+      {
+        name: 'ルビー',
+        theme: '勇気・情熱',
+        slug: 'ruby',
+      },
+      {
+        name: 'スペサルティン',
+        theme: '活力・創造',
+        slug: 'spessartine',
+      },
+      {
+        name: 'サードオニキス',
+        theme: '自立・安定',
+        slug: 'sardonyx',
+      },
+    ],
+    bonus:
+      '十五の宝石比較、十二の宝飾レシピ、宝冠診断、神話と宝飾文化、品質と取り扱い',
+    illustrations: [],
+  },
 ]);
 export const membershipPrice = 620;
 export const chapterById = (id) => specialChapters.find((c) => c.id === id);
