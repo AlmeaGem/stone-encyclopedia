@@ -51,7 +51,9 @@ const fixture = [
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
   let authorized = false;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -121,13 +123,31 @@ try {
   await page.goto(url);
   await page.locator('#reader-section').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.celestial-relic img').count(), 3);
-  assert.equal(await page.locator('#reader-copy em').textContent(), 'Italic fixture');
+  assert.equal(
+    await page.locator('#reader-copy em').textContent(),
+    'Italic fixture',
+  );
   assert.equal(await page.locator('#reader-copy a').count(), 1);
-  assert.equal(await page.locator('#reader-copy a').getAttribute('href'), 'https://example.test/');
+  assert.equal(
+    await page.locator('#reader-copy a').getAttribute('href'),
+    'https://example.test/',
+  );
   assert.equal(await page.evaluate(() => window.xss === true), false);
   assert.equal(await page.locator('.celestial-atlas > div').count(), 5);
-  assert.equal(await page.locator('[data-phase="new"] circle').first().getAttribute('fill'), '#171f35');
-  assert.equal(await page.locator('[data-phase="full"] circle').nth(1).getAttribute('fill'), '#e5c995');
+  assert.equal(
+    await page
+      .locator('[data-phase="new"] circle')
+      .first()
+      .getAttribute('fill'),
+    '#171f35',
+  );
+  assert.equal(
+    await page
+      .locator('[data-phase="full"] circle')
+      .nth(1)
+      .getAttribute('fill'),
+    '#e5c995',
+  );
   const artwork = page.locator('#reader-copy .cosmic-specimen img');
   assert.equal(await artwork.count(), 28);
   for (const img of await artwork.all()) {
