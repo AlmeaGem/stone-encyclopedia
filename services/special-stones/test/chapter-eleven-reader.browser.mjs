@@ -11,6 +11,10 @@ const names = chapter.preview.map((g) => g.name);
 const principals = [names[0], names[12], names[20]];
 const fixture = [
   '# Reader fixture',
+  '*Italic fixture*',
+  '[Safe reference](https://example.test/)',
+  '[Unsafe reference](javascript:alert(1))',
+  '<img src=x onerror="window.xss=true">',
   ...principals.map(
     (name, i) => '## 第' + ['一', '二', '三'][i] + 'の宝石｜' + name,
   ),
@@ -54,7 +58,11 @@ try {
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     const json = (status, data) =>
-      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
+      route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify(data),
+      });
     if (url.origin !== 'https://almeagem.com') return route.abort();
     if (url.pathname === '/members/')
       return route.fulfill({ contentType: 'text/html', body: productionHtml });
@@ -78,22 +86,34 @@ try {
         membership_until: null,
       });
     if (url.pathname === '/api/articles/' + chapter.id) {
-      if (!authorized || route.request().headers().authorization !== 'Bearer fixture')
+      if (
+        !authorized ||
+        route.request().headers().authorization !== 'Bearer fixture'
+      )
         return json(403, {});
       return route.fulfill({ contentType: 'text/markdown', body: fixture });
     }
-    if (/^\/(special-stones|images)\/[a-zA-Z0-9_./-]+\.(webp|jpg|png)$/.test(url.pathname)) {
+    if (
+      /^\/(special-stones|images)\/[a-zA-Z0-9_./-]+\.(webp|jpg|png)$/.test(
+        url.pathname,
+      )
+    ) {
       const file = join('dist', url.pathname.slice(1));
       if (!existsSync(file)) return json(404, {});
       return route.fulfill({
-        contentType: url.pathname.endsWith('.webp') ? 'image/webp' : url.pathname.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
+        contentType: url.pathname.endsWith('.webp')
+          ? 'image/webp'
+          : url.pathname.endsWith('.jpg')
+            ? 'image/jpeg'
+            : 'image/png',
         body: readFileSync(file),
       });
     }
     return json(404, {});
   });
 
-  const url = 'https://almeagem.com/members/?view=reader&article=chapter-eleven';
+  const url =
+    'https://almeagem.com/members/?view=reader&article=chapter-eleven';
   await page.goto(url);
   await page.locator('#auth-section').waitFor();
   assert.equal(await page.locator('#reader-section').isVisible(), false);
@@ -101,6 +121,13 @@ try {
   await page.goto(url);
   await page.locator('#reader-section').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.celestial-relic img').count(), 3);
+  assert.equal(await page.locator('#reader-copy em').textContent(), 'Italic fixture');
+  assert.equal(await page.locator('#reader-copy a').count(), 1);
+  assert.equal(await page.locator('#reader-copy a').getAttribute('href'), 'https://example.test/');
+  assert.equal(await page.evaluate(() => window.xss === true), false);
+  assert.equal(await page.locator('.celestial-atlas > div').count(), 5);
+  assert.equal(await page.locator('[data-phase="new"] circle').first().getAttribute('fill'), '#171f35');
+  assert.equal(await page.locator('[data-phase="full"] circle').nth(1).getAttribute('fill'), '#e5c995');
   const artwork = page.locator('#reader-copy .cosmic-specimen img');
   assert.equal(await artwork.count(), 28);
   for (const img of await artwork.all()) {
@@ -119,16 +146,26 @@ try {
     for (const field of await quiz.locator('fieldset').all())
       await field.locator('button').nth(type).click();
     await submit.click();
-    assert.ok((await quiz.locator('.supp-result').textContent()).includes('Type ' + 'ABCD'[type]));
+    assert.ok(
+      (await quiz.locator('.supp-result').textContent()).includes(
+        'Type ' + 'ABCD'[type],
+      ),
+    );
     await quiz.getByRole('button', { name: 'もう一度診断する' }).click();
     assert.equal(await submit.isDisabled(), true);
   }
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
   }
   assert.deepEqual(errors, []);
-  console.log('Chapter XI private reader fixture: all 28 images, triangle, table, recipes, four quiz outcomes and responsive layouts passed.');
+  console.log(
+    'Chapter XI private reader fixture: all 28 images, triangle, table, recipes, four quiz outcomes and responsive layouts passed.',
+  );
 } finally {
   await browser.close();
 }
