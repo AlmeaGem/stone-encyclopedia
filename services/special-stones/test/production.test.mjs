@@ -4,6 +4,7 @@ import { readProductionConfig } from '../src/production-config.mjs';
 import { createHandler } from '../src/handler.mjs';
 import { processStripeEvent } from '../src/stripe-events.mjs';
 import worker from '../src/production-worker.mjs';
+import { specialChapters } from '../src/catalog.mjs';
 
 const env = {
   SPECIAL_STONES_LIVE_SALES_ENABLED: 'true',
@@ -589,4 +590,88 @@ test('chapter two database article is readable only after authorization and neve
     404,
   );
   assert.equal(downloads, 0);
+});
+
+test('all eleven standard chapters require published availability and preserve article identity', async () => {
+  const config = readProductionConfig(env);
+  const ids = specialChapters.map((c) => c.id);
+  assert.equal(ids.length, 11);
+  let available = ids;
+  let order;
+  let checkout;
+  const auth = { getUser: async () => ({ id: 'fixture' }) };
+  const db = {
+    accountSummary: async () => ({
+      purchased_articles: [],
+      membership_until: null,
+      available_articles: available,
+    }),
+    createOrder: async (value) => {
+      order = value;
+    },
+    bindSession: async () => {},
+  };
+  const stripe = {
+    prices: {
+      retrieve: async (id) => ({
+        livemode: true,
+        active: true,
+        currency: 'jpy',
+        unit_amount: id === config.singlePrice ? 180 : 620,
+        tax_behavior: 'inclusive',
+        recurring:
+          id === config.singlePrice
+            ? null
+            : { interval: 'month', interval_count: 1 },
+      }),
+    },
+    checkout: {
+      sessions: {
+        create: async (value) => {
+          checkout = value;
+          return {
+            livemode: true,
+            id: 'cs_live_Fixture',
+            url: 'https://checkout.stripe.com/fixture',
+          };
+        },
+      },
+    },
+  };
+  const handle = createHandler({ auth, db, stripe }, config);
+  const call = (body) =>
+    handle(
+      new Request(config.publicOrigin + '/api/checkout', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer fixture',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      }),
+    );
+  for (const chapter of specialChapters) {
+    assert.equal(
+      (await call({ kind: 'single', article_id: chapter.id })).status,
+      200,
+    );
+    assert.equal(order.articleId, chapter.id);
+    assert.equal(order.amount, 180);
+    assert.ok(checkout.custom_text.submit.message.includes(chapter.title));
+    assert.ok(checkout.success_url.endsWith('article=' + chapter.id));
+  }
+  assert.equal((await call({ kind: 'subscription' })).status, 200);
+  assert.equal(order.amount, 620);
+  assert.match(checkout.custom_text.submit.message, /7,440円/);
+  available = [];
+  assert.equal(
+    (await call({ kind: 'single', article_id: 'chapter-eleven' })).status,
+    404,
+  );
+  assert.equal((await call({ kind: 'subscription' })).status, 404);
+  available = [...ids, 'chapter-twelve'];
+  assert.equal(
+    (await call({ kind: 'single', article_id: 'chapter-twelve' })).status,
+    404,
+  );
 });
