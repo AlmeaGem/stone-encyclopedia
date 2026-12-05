@@ -64,6 +64,13 @@ const titles = [
   '運命の羅針盤',
 ];
 const principalGems = [gems[0], gems[12], gems[20]];
+const phaseData = [
+  ['new', '新月', '始まり'],
+  ['crescent', '三日月', '成長'],
+  ['first', '上弦', '行動'],
+  ['full', '満月', '感謝'],
+  ['last', '下弦', '手放し'],
+] as const;
 const features = [
   ['01', '三つの主宝の伝説', '月、太陽、双光。三つの秘宝を巡る物語。'],
   ['02', '月の魔法石十二選', '地色、シラー、猫目、星彩を見比べる。'],
@@ -129,7 +136,11 @@ const editorial = {
         <p class="overline">THE ENCHANTED STONES OF NIGHT AND DAY</p>
         <h1>夜と昼の魔法石</h1>
         <p class="lead">{chapter.headline}</p>
-        <p>月の王冠、太陽の王冠、そして双光の秘宝。</p>
+        <p class="hero-description">
+          月の王冠、太陽の王冠、そして双光の秘宝。
+          <br />
+          二十五の宝石に宿る光を巡る、魔法書のような物語。
+        </p>
         <p class="small">
           特集紹介（無料） · 本編{chapter.price}円（税込・買い切り）
         </p>
@@ -182,9 +193,12 @@ const editorial = {
         掲載画像はイメージです。25区分は鉱物種の数ではなく、地色・光学効果・流通名などによる編集上の分類です。
       </p>
       {groups.map(([number, title, from, to]) => (
-        <section class="gem-group">
+        <section class="gem-group" data-family={number}>
           <h3 class="group-title">
-            <span aria-hidden="true">✧</span> {number} · {title}
+            <span aria-hidden="true">
+              {number === 'I' ? '☽' : number === 'II' ? '☉' : '◐'}
+            </span>{' '}
+            {number} · {title}
           </h3>
           <div class="gem-grid">
             {gems.slice(from, to).map((gem, index) => (
@@ -217,17 +231,34 @@ const editorial = {
       <p class="overline">CELESTIAL ATLAS</p>
       <h2 id="atlas-title">光が織りなす、天体の魔法暦</h2>
       <div class="moon-phases">
-        {[
-          ['●', '新月', '始まり'],
-          ['☽', '三日月', '成長'],
-          ['◐', '上弦', '行動'],
-          ['○', '満月', '感謝'],
-          ['◑', '下弦', '手放し'],
-        ].map(([symbol, name, theme]) => (
-          <div>
-            <span class="sigil" aria-hidden="true">
-              {symbol}
-            </span>
+        {phaseData.map(([phase, name, theme]) => (
+          <div data-phase={phase}>
+            <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+              <circle cx="32" cy="32" r="25" fill="#171f35" />
+              {phase === 'crescent' && (
+                <path
+                  d="M32 7 A25 25 0 0 1 32 57 A16 25 0 0 0 32 7Z"
+                  fill="#e5c995"
+                />
+              )}
+              {phase === 'first' && (
+                <path d="M32 7 A25 25 0 0 1 32 57Z" fill="#e5c995" />
+              )}
+              {phase === 'full' && (
+                <circle cx="32" cy="32" r="25" fill="#e5c995" />
+              )}
+              {phase === 'last' && (
+                <path d="M32 7 A25 25 0 0 0 32 57Z" fill="#e5c995" />
+              )}
+              <circle
+                cx="32"
+                cy="32"
+                r="25"
+                fill="none"
+                stroke="#c5aa77"
+                stroke-width="0.8"
+              />
+            </svg>
             <strong>{name}</strong>
             <small>{theme}</small>
           </div>
@@ -239,8 +270,9 @@ const editorial = {
     </section>
     <ChapterEditorial {...editorial} />
     <section class="features" id="celestial-contents">
-      <p class="overline">INSIDE THE CHAPTER</p>
-      <h2>宝石好きのための、特別な十の物語</h2>
+      <p class="overline">THE SEALED GRIMOIRE</p>
+      <h2>封印された十の秘章</h2>
+      <p class="feature-intro">この先で明かされる、月と太陽の秘密。</p>
       <div class="feature-grid">
         {features.map(([number, title, copy]) => (
           <article data-feature={number}>
@@ -284,19 +316,22 @@ const editorial = {
 </Page>
 
 <style>
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] {
     --preview-accent: #50412c;
     --preview-line: #bba47b;
     --preview-wash: #eee9dd;
     --preview-second: #e4e8f1;
     --preview-third: #eee5ee;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header {
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header {
     background: radial-gradient(ellipse at top, #37324d, #141c30 76%);
     border-color: #bba47b;
     color: #f2e9d5;
   }
-  article.chapter-preview.celestial[data-chapter='chapter-eleven'] > header h1,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header
+    h1,
   .hero .overline,
   .hero .small {
     color: #f0d6a1;
@@ -345,8 +380,12 @@ const editorial = {
   }
   .relic-grid img {
     width: 100%;
-    max-width: 150px;
+    display: block;
+    max-width: 184px;
+    aspect-ratio: 1;
     height: auto;
+    object-fit: contain;
+    margin: 0 auto 12px;
     border-radius: 5px;
   }
   .cover-placeholder {
@@ -374,15 +413,15 @@ const editorial = {
     display: block;
     font-size: 11px;
   }
-  .gem-group:nth-of-type(1) .group-title {
+  .gem-group[data-family='I'] .group-title {
     background: #dce3f0;
     color: #28344e;
   }
-  .gem-group:nth-of-type(2) .group-title {
+  .gem-group[data-family='II'] .group-title {
     background: #ead8b7;
     color: #61411e;
   }
-  .gem-group:nth-of-type(3) .group-title {
+  .gem-group[data-family='III'] .group-title {
     background: #e5dcec;
     color: #48345f;
   }
@@ -640,6 +679,273 @@ const editorial = {
     }
     .plans {
       grid-template-columns: 1fr;
+    }
+  }
+  /* Chapter-specific rules: keep the shared navigation and other chapters intact. */
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] {
+    --gold: #c5aa77;
+    --ivory: #f2e9d5;
+    --night: #171f35;
+    --preview-second: #efe0c4;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    > header {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: 28px 40px;
+    padding: 32px;
+  }
+  .hero-description {
+    max-width: 420px;
+    line-height: 1.95;
+  }
+  .grimoire,
+  .principal-relics,
+  .light-atlas,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .features,
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven'] .offer {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 0%, #35334c, transparent 70%), #171f35;
+    color: var(--ivory);
+    border: 1px solid var(--gold);
+    box-shadow:
+      inset 0 0 0 4px #171f35,
+      inset 0 0 0 5px #c5aa774d;
+    padding: 30px 24px;
+  }
+  .grimoire {
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 28px 0;
+  }
+  .grimoire > p:not(.overline, .small) {
+    max-width: 660px;
+    margin: 18px auto;
+    line-height: 2.1;
+  }
+  .grimoire .small {
+    margin-top: 24px;
+  }
+  .principal-relics::before,
+  .light-atlas::before,
+  .features::before,
+  .offer::before {
+    content: '✧ ─── ☽  ☉  ─── ✧';
+    display: block;
+    color: var(--gold);
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+  .relic-grid article {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 18px 10px;
+    background: #202b45;
+  }
+  .relic-grid article > p {
+    margin: 4px 0;
+    line-height: 1.8;
+  }
+  .relic-grid article > h3 {
+    margin: 8px 0;
+  }
+  .relic-grid article > p:nth-last-child(2) {
+    min-height: 3.6em;
+    display: grid;
+    place-items: center;
+  }
+  .gem-group {
+    --family-line: #a6b6d0;
+    --family-wash: #e0e7f2;
+    --family-ink: #344563;
+    margin: 26px 0;
+  }
+  .gem-group[data-family='II'] {
+    --family-line: #c9a56c;
+    --family-wash: #efe0c4;
+    --family-ink: #68451e;
+  }
+  .gem-group[data-family='III'] {
+    --family-line: #b3a0ca;
+    --family-wash: #e9e0f0;
+    --family-ink: #55416e;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .gem-group
+    .group-title {
+    background: var(--family-wash);
+    color: var(--family-ink);
+    border: 1px solid var(--family-line);
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .gem-group[data-family]
+    .gem-grid
+    > article {
+    flex: 0 0 calc((100% - 30px) / 4);
+    padding: 14px 8px;
+    border-color: var(--family-line);
+    background: #fffdf9;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .gem-grid
+    .gem-card
+    > img {
+    max-width: 142px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    margin: 0 auto 10px;
+  }
+  .gem-card .relic-title {
+    color: var(--family-ink);
+  }
+  .gem-card h4 {
+    display: grid;
+    place-items: center;
+    min-height: 3.2em;
+    width: 100%;
+    line-height: 1.6;
+    margin: 4px 0;
+  }
+  .gem-card > p:last-child {
+    margin-top: auto;
+  }
+  .moon-phases {
+    margin: 22px 0 18px;
+    align-items: start;
+    gap: 8px;
+  }
+  .moon-phases svg {
+    display: block;
+    width: min(100%, 64px);
+    height: auto;
+    margin: 0 auto 10px;
+  }
+  .moon-phases strong {
+    display: block;
+    color: var(--ivory);
+    margin: 0 0 4px;
+  }
+  .moon-phases small {
+    color: #e5c995;
+  }
+  .light-atlas .small {
+    max-width: 650px;
+    margin: 16px auto 0;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    :is(.features, .offer)
+    :is(h2, .overline, .small) {
+    color: #f0d6a1;
+  }
+  .feature-intro {
+    margin: 0 0 22px;
+    line-height: 1.85;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .feature-grid
+    > article {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    background: #222c44;
+    border-color: #9e8861;
+    color: var(--ivory);
+    padding: 18px 14px;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .feature-grid
+    > article:nth-child(3n + 2) {
+    background: #403022;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .feature-grid
+    > article:nth-child(3n) {
+    background: #352d48;
+  }
+  .features .feature-grid h3,
+  .features .feature-grid p {
+    color: var(--ivory);
+    margin: 0;
+  }
+  .features .feature-grid span {
+    color: #e5c995;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    .offer
+    .plans
+    > div {
+    background: #f9f2e4;
+    color: #44372c;
+    border-color: #c5aa77;
+    padding: 20px 12px;
+  }
+  .offer > p {
+    margin: 10px auto;
+    line-height: 1.85;
+  }
+  .offer .plans b {
+    color: #624822;
+  }
+  article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+    :global(.chapter-editorial) {
+    background: linear-gradient(130deg, #e0e7f2, #fffdf9 48%, #e9e0f0);
+    border-color: var(--gold);
+    padding-block: 32px;
+  }
+  @media (max-width: 640px) {
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      > header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 22px 14px;
+      text-align: center;
+    }
+    .hero-description {
+      margin-inline: auto;
+    }
+    .grimoire,
+    .principal-relics,
+    .light-atlas,
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .features,
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .offer {
+      padding: 24px 12px;
+    }
+    .relic-grid {
+      gap: 12px;
+    }
+    .relic-grid article > p:nth-last-child(2) {
+      min-height: 0;
+    }
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .gem-group[data-family]
+      .gem-grid
+      > article {
+      flex-basis: calc((100% - 10px) / 2);
+      padding: 12px 6px;
+    }
+    article.chapter-preview.celestial.wrap[data-chapter='chapter-eleven']
+      .gem-grid
+      .gem-card
+      > img {
+      max-width: 120px;
+    }
+    .moon-phases strong {
+      font-size: 12px;
+    }
+    .moon-phases small {
+      font-size: 10px;
+    }
+    .feature-grid {
+      gap: 8px;
     }
   }
 </style>

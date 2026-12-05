@@ -118,3 +118,40 @@ test('chapter eleven has all twenty-five relics and the celestial atlas', async 
       .toBeGreaterThan(0);
   }
 });
+
+test('chapter eleven aligns relic artwork and gives each family equal card widths', async ({
+  page,
+}) => {
+  await page.goto('/special-stones/chapter-eleven/');
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const geometry = await page.locator('.celestial').evaluate((root) => {
+      const relics = [...root.querySelectorAll('.relic-grid article')];
+      const cards = [...root.querySelectorAll('.gem-grid > article')];
+      const centers = relics.map((card) => {
+        const a = card.getBoundingClientRect();
+        const b = card.querySelector('img')!.getBoundingClientRect();
+        return Math.abs(a.left + a.width / 2 - b.left - b.width / 2);
+      });
+      const widths = cards.map((card) => card.getBoundingClientRect().width);
+      return {
+        centers,
+        widthDifference: Math.max(...widths) - Math.min(...widths),
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      };
+    });
+    expect(geometry.centers.every((delta) => delta < 2)).toBe(true);
+    expect(geometry.widthDifference).toBeLessThan(2);
+    expect(geometry.overflow).toBe(false);
+  }
+  await expect(page.locator('[data-family="II"] .group-title')).toHaveCSS(
+    'background-color',
+    'rgb(239, 224, 196)',
+  );
+  await expect(
+    page.locator('[data-phase="new"] svg circle').first(),
+  ).toHaveAttribute('fill', '#171f35');
+  await expect(
+    page.locator('[data-phase="full"] svg circle').nth(1),
+  ).toHaveAttribute('fill', '#e5c995');
+});
