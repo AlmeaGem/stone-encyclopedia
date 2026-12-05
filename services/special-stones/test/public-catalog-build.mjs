@@ -187,6 +187,20 @@ assert.equal(
   specialChapters.find((c) => c.id === 'chapter-eleven').sellable,
   false,
 );
+const twelfth = read('special-stones/chapter-twelve/index.html');
+assert.match(catalog, /chapter-twelve\//);
+assert.match(twelfth, /女神と宝石/);
+assert.match(twelfth, /十五の宝石、三つの宝冠/);
+assert.equal(
+  Array.from(twelfth.matchAll(/data-preview-gem="([^"]+)"/g)).length,
+  15,
+);
+assert.ok(existsSync(join(root, 'special-stones/12_chapter_goddesses.jpg')));
+assert.doesNotMatch(twelfth, /画像準備中|表紙準備中/);
+assert.equal(
+  specialChapters.find((c) => c.id === 'chapter-twelve').sellable,
+  false,
+);
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);
