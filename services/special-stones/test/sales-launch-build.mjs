@@ -6,7 +6,10 @@ const read = (path) => readFileSync('dist/' + path + '/index.html', 'utf8');
 assert.equal(specialChapters.length, 11);
 for (const chapter of specialChapters) {
   const html = read('special-stones/' + chapter.id);
-  assert.ok(html.includes('view=store&amp;article=' + chapter.id) || html.includes('view=store&article=' + chapter.id));
+  assert.ok(
+    html.includes('view=store&amp;article=' + chapter.id) ||
+      html.includes('view=store&article=' + chapter.id),
+  );
   assert.doesNotMatch(html, /本編の販売は準備中です。/);
 }
 assert.doesNotMatch(read('special-stones'), /販売準備中/);
