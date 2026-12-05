@@ -1,0 +1,20 @@
+name: Chapter XI layout format report
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  report:
+    if: github.head_ref == 'fix/chapter-eleven-layout'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Print formatter patch
+        run: |
+          npx --no-install prettier --write src/pages/special-stones/chapter-eleven.astro tests/e2e/special-stones-preview.spec.ts
+          git diff -- src/pages/special-stones/chapter-eleven.astro tests/e2e/special-stones-preview.spec.ts
