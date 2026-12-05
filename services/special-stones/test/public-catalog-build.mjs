@@ -183,10 +183,15 @@ assert.deepEqual(
   'Chapter XI artwork missing: ' + missingChapterElevenArt.join(', '),
 );
 assert.doesNotMatch(eleventh, /画像準備中|表紙準備中/);
-assert.equal(
-  specialChapters.find((c) => c.id === 'chapter-eleven').sellable,
-  false,
-);
+// Catalog eligibility is independent of the live sales gate. The default
+// public build must still expose no checkout link for any eligible article.
+assert.equal(specialChapters.length, 11);
+assert.ok(specialChapters.every((c) => c.sellable && c.price === 180));
+for (const c of specialChapters) {
+  const html = read('special-stones/' + c.id + '/index.html');
+  assert.doesNotMatch(html, /\/members\/\?view=store/);
+  assert.match(html, /本編の販売は準備中です。/);
+}
 function walk(p) {
   for (const e of readdirSync(p, { withFileTypes: true })) {
     const v = join(p, e.name);

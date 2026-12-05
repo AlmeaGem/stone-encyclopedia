@@ -62,6 +62,10 @@ const membersEnabled =
     import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true') &&
   new URL(canonical()).origin === 'https://almeagem.com' &&
   import.meta.env.BASE_URL === '/';
+const sales =
+  membersEnabled &&
+  chapter.sellable &&
+  import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true';
 const editorial = {
   label: 'THE ART OF INNER LIGHT',
   heading: '透明な光の向こうに。',
@@ -195,14 +199,30 @@ const editorial = {
           <strong>単品購入</strong>
           <b>{chapter.price}円</b>
           <small>税込・買い切り</small>
+          {sales && (
+            <a
+              class="button-link"
+              href={pathTo('members/?view=store&article=' + chapter.id)}
+            >
+              続きを読む →
+            </a>
+          )}
         </div>
         <div>
           <strong>月額会員</strong>
           <b>{membershipPrice}円／月</b>
           <small>税込・対象記事読み放題・自動更新</small>
+          {sales && (
+            <a
+              class="button-link"
+              href={pathTo('members/?view=store&article=' + chapter.id)}
+            >
+              月額会員になる →
+            </a>
+          )}
         </div>
       </div>
-      <p class="small">本編の販売は準備中です。</p>
+      {!sales && <p class="small">本編の販売は準備中です。</p>}
       {membersEnabled && (
         <a class="button-link" href={pathTo('members/?view=account')}>
           会員登録・ログイン →

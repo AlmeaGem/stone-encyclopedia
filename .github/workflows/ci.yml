@@ -56,6 +56,21 @@ jobs:
         run: |
           npm run build
           node scripts/verify-seo-release.mjs
+      - name: Verify sales-enabled build (never deploy or charge)
+        env:
+          SITE_URL: https://almeagem.com
+          BASE_PATH: /
+          PUBLIC_LAUNCH: 'true'
+          PUBLIC_SEARCH_INDEXING: 'false'
+          PUBLIC_SPECIAL_STONES_SALES_ENABLED: 'true'
+          PUBLIC_SPECIAL_STONES_MEMBERS_ENABLED: 'true'
+        run: |
+          npm run build
+          node services/special-stones/test/sales-launch-build.mjs
+      - name: Verify payment and entitlement service (fixtures only)
+        run: |
+          npm ci --prefix services/special-stones
+          npm test --prefix services/special-stones
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
