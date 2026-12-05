@@ -302,7 +302,10 @@ const editorial = {
           <b>{chapter.price}円</b>
           <small>税込・買い切り</small>
           {sales && (
-            <a class="button-link" href={pathTo('members/?view=store&article=' + chapter.id)}>
+            <a
+              class="button-link"
+              href={pathTo('members/?view=store&article=' + chapter.id)}
+            >
               続きを読む →
             </a>
           )}
@@ -312,7 +315,10 @@ const editorial = {
           <b>{membershipPrice}円／月</b>
           <small>税込・対象記事読み放題・自動更新</small>
           {sales && (
-            <a class="button-link" href={pathTo('members/?view=store&article=' + chapter.id)}>
+            <a
+              class="button-link"
+              href={pathTo('members/?view=store&article=' + chapter.id)}
+            >
               月額会員になる →
             </a>
           )}
