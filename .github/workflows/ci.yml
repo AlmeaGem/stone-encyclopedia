@@ -28,6 +28,8 @@ jobs:
       - name: Verify Special Stones preview galleries and access gates
         run: node services/special-stones/test/public-catalog-build.mjs
       - run: npx playwright install --with-deps chromium
+      - name: Verify Chapter XI private reader (synthetic content)
+        run: node services/special-stones/test/chapter-eleven-reader.browser.mjs
       - run: npm run prototype:diagnosis:test -- --reporter=list,github
       - run: npm run prototype:best-seven:test -- --reporter=list,github
       - run: npm run test:e2e -- --reporter=list,github
