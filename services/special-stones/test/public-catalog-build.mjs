@@ -149,6 +149,9 @@ assert.equal(
 );
 const requiredChapterElevenArt = [
   '11_chapter_celestial.jpg',
+  'ch11-relic-lunar.webp',
+  'ch11-relic-solar.webp',
+  'ch11-relic-eclipse.webp',
   'ch11-blue-schiller-moonstone.webp',
   'ch11-peach-moonstone.webp',
   'ch11-orange-moonstone.webp',
