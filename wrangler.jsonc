@@ -2,8 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "almea-gem",
   "compatibility_date": "2026-08-01",
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "almeagem.com/*", "zone_name": "almeagem.com" }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
