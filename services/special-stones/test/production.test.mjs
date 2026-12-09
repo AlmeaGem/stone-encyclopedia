@@ -675,3 +675,66 @@ test('all eleven standard chapters require published availability and preserve a
     404,
   );
 });
+
+test('rejected billing configuration preserves members and closes every billing endpoint', async () => {
+  const base = {
+    ...env,
+    SPECIAL_STONES_LIVE_MEMBERS_ENABLED: 'true',
+    SPECIAL_STONES_LIVE_SALES_ENABLED: 'true',
+    SPECIAL_STONES_LIVE_BILLING_ENABLED: 'true',
+  };
+  for (const invalid of [
+    { STRIPE_LIVE_SECRET_KEY: '' },
+    { STRIPE_LIVE_SECRET_KEY: 'sk_test_fixture' },
+    { STRIPE_LIVE_WEBHOOK_SECRET: '' },
+    { STRIPE_LIVE_WEBHOOK_SECRET: 'wrong_fixture' },
+    { SPECIAL_STONES_FIXED_PRICE_TAX_APPROVED: 'false' },
+    { STRIPE_LIVE_SINGLE_PRICE_ID: '' },
+  ]) {
+    const e = { ...base, ...invalid };
+    assert.throws(() => readProductionConfig(e));
+    const html = await worker.fetch(
+      new Request(e.SPECIAL_STONES_LIVE_RETURN_URL),
+      e,
+    );
+    assert.equal(html.status, 200);
+    const js = await worker.fetch(
+      new Request(e.SPECIAL_STONES_LIVE_ORIGIN + '/__special-members__/app.js'),
+      e,
+    );
+    assert.match(await js.text(), /^const ALMEA_SALES_ENABLED = false;/);
+    for (const path of [
+      '/api/checkout',
+      '/api/stripe/webhook',
+      '/api/subscription/cancel',
+    ]) {
+      const response = await worker.fetch(
+        new Request(e.SPECIAL_STONES_LIVE_ORIGIN + path, { method: 'POST' }),
+        e,
+      );
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), { error: 'Billing unavailable' });
+    }
+    for (const path of ['/api/account', '/api/articles/chapter-one']) {
+      const response = await worker.fetch(
+        new Request(e.SPECIAL_STONES_LIVE_ORIGIN + path),
+        e,
+      );
+      assert.equal(response.status, 401);
+    }
+  }
+  const invalidCore = {
+    ...base,
+    STRIPE_LIVE_SECRET_KEY: '',
+    SUPABASE_LIVE_PROJECT_REF: 'rsjxnobjrrcxlmxxfqlq',
+  };
+  assert.equal(
+    (
+      await worker.fetch(
+        new Request(invalidCore.SPECIAL_STONES_LIVE_RETURN_URL),
+        invalidCore,
+      )
+    ).status,
+    503,
+  );
+});

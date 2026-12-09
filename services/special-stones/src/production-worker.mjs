@@ -4,11 +4,42 @@ import { createHandler } from './handler.mjs';
 import { productionHtml, productionScript } from './production-screen.mjs';
 import { specialChapters } from './catalog.mjs';
 
+// Report only fixed diagnostic codes; never log credential values or requests.
+const billingConfigErrors = new Map([
+  ['Tax configuration approval required', 'TAX_APPROVAL_REQUIRED'],
+  ['Missing STRIPE_LIVE_SECRET_KEY', 'STRIPE_KEY_MISSING'],
+  ['Live Stripe key required', 'STRIPE_KEY_FORMAT'],
+  ['Missing STRIPE_LIVE_WEBHOOK_SECRET', 'WEBHOOK_SECRET_MISSING'],
+  ['Webhook secret required', 'WEBHOOK_SECRET_FORMAT'],
+  ['Missing STRIPE_LIVE_SINGLE_PRICE_ID', 'SINGLE_PRICE_MISSING'],
+  ['Missing STRIPE_LIVE_MONTHLY_PRICE_ID', 'MONTHLY_PRICE_MISSING'],
+  ['Independent live prices required', 'PRICE_CONFIGURATION_INVALID'],
+]);
+
+function readRequestConfig(env) {
+  try {
+    return readProductionConfig(env);
+  } catch (error) {
+    const code = billingConfigErrors.get(error?.message);
+    if (!code || env.SPECIAL_STONES_LIVE_MEMBERS_ENABLED !== 'true')
+      throw error;
+    // Keep existing member access independent of a rejected billing setup.
+    // Revalidate every non-billing setting; do not weaken authorization.
+    const config = readProductionConfig({
+      ...env,
+      SPECIAL_STONES_LIVE_SALES_ENABLED: 'false',
+      SPECIAL_STONES_LIVE_BILLING_ENABLED: 'false',
+    });
+    console.error('ALMEA_BILLING_CONFIG_REJECTED', code);
+    return config;
+  }
+}
+
 // Production member interface. Private content is never embedded in the HTML.
 export default {
   async fetch(request, env) {
     try {
-      const config = readProductionConfig(env);
+      const config = readRequestConfig(env);
       if (new URL(request.url).origin !== config.publicOrigin)
         return new Response('Not found', {
           status: 404,
@@ -74,6 +105,7 @@ export default {
         });
       return await createHandler(createAdapters(config), config)(request);
     } catch {
+      console.error('ALMEA_WORKER_REQUEST_FAILED');
       return new Response('Service unavailable', {
         status: 503,
         headers: {
