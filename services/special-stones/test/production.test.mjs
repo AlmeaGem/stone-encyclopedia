@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import Stripe from 'stripe';
 import { readProductionConfig } from '../src/production-config.mjs';
 import { createHandler } from '../src/handler.mjs';
 import { processStripeEvent } from '../src/stripe-events.mjs';
@@ -807,4 +808,100 @@ test('disabled-billing diagnostic checks configuration without opening checkout 
     console.info = info;
     console.error = error;
   }
+});
+
+test('signed non-payment preflight verifies live prices only while sales are closed', async () => {
+  const c = readProductionConfig({
+    ...env,
+    SPECIAL_STONES_LIVE_MEMBERS_ENABLED: 'true',
+    SPECIAL_STONES_LIVE_SALES_ENABLED: 'false',
+    SPECIAL_STONES_LIVE_BILLING_ENABLED: 'true',
+  });
+  const sdk = new Stripe('sk_test_fixture');
+  let reads = 0,
+    monthlyAmount = 620;
+  const stripe = {
+    webhooks: sdk.webhooks,
+    prices: {
+      retrieve: async (id) => {
+        reads++;
+        const monthly = id === c.monthlyPrice;
+        return {
+          id,
+          livemode: true,
+          active: true,
+          currency: 'jpy',
+          tax_behavior: 'inclusive',
+          unit_amount: monthly ? monthlyAmount : 180,
+          recurring: monthly ? { interval: 'month', interval_count: 1 } : null,
+        };
+      },
+    },
+  };
+  const db = new Proxy(
+    {},
+    {
+      get() {
+        throw Error('diagnostic must not touch database');
+      },
+    },
+  );
+  const handle = createHandler(
+    { stripe, db, cryptoProvider: Stripe.createSubtleCryptoProvider() },
+    c,
+  );
+  const event = {
+    id: 'evt_ReleaseProbe',
+    livemode: true,
+    type: 'price.updated',
+    data: {
+      object: {
+        id: c.singlePrice,
+        metadata: { almea_release_probe: 'verify-v1' },
+      },
+    },
+  };
+  const call = (payload, signed = true, h = handle) => {
+    const body = JSON.stringify(payload);
+    const headers = { 'Content-Type': 'application/json' };
+    if (signed)
+      headers['stripe-signature'] = sdk.webhooks.generateTestHeaderString({
+        payload: body,
+        secret: c.stripeWebhook,
+      });
+    return h(
+      new Request(c.publicOrigin + '/api/stripe/webhook', {
+        method: 'POST',
+        headers,
+        body,
+      }),
+    );
+  };
+  assert.equal((await call(event, false)).status, 400);
+  assert.equal((await call({ ...event, livemode: false })).status, 400);
+  assert.equal(reads, 0);
+  const unrelated = {
+    ...event,
+    data: { object: { id: 'price_Other', metadata: {} } },
+  };
+  assert.deepEqual(await (await call(unrelated)).json(), { received: true });
+  assert.equal(reads, 0);
+  const liveSales = createHandler(
+    { stripe, db, cryptoProvider: Stripe.createSubtleCryptoProvider() },
+    { ...c, salesEnabled: true },
+  );
+  assert.deepEqual(await (await call(event, true, liveSales)).json(), {
+    received: true,
+  });
+  assert.equal(reads, 0);
+  const ok = await call(event);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), {
+    received: true,
+    billing_preflight: 'verified',
+  });
+  assert.equal(reads, 2);
+  monthlyAmount = 621;
+  assert.equal((await call(event)).status, 503);
+  assert.equal(reads, 4);
 });
