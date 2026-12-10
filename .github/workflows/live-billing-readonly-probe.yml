@@ -1,0 +1,30 @@
+name: Verify billing-only production deployment
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-billing-readonly-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public worker gates without credentials or charges
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://almeagem.com
+          script=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/__special-members__/app.js")
+          grep -Fq 'const ALMEA_SALES_ENABLED = false;' <<< "$script"
+          echo 'Member script: sales disabled'
+          webhook=$(curl -sS --max-time 20 -o /tmp/webhook.json -w '%{http_code}' -X POST "$base/api/stripe/webhook" -H 'Content-Type: application/json' -d '{}')
+          echo "Unsigned webhook HTTP $webhook"
+          test "$webhook" = 400
+          jq -e '.error == "Invalid webhook"' /tmp/webhook.json >/dev/null
+          checkout=$(curl -sS --max-time 20 -o /tmp/checkout.json -w '%{http_code}' -X POST "$base/api/checkout" -H 'Content-Type: application/json' -H "Origin: $base" -d '{}')
+          echo "Closed checkout HTTP $checkout"
+          test "$checkout" = 503
+          jq -e '.error == "Billing unavailable"' /tmp/checkout.json >/dev/null
+          echo 'Billing-only gates verified; not a Stripe signature or API credentials test.'
