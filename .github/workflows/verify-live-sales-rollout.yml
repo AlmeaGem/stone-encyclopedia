@@ -48,4 +48,11 @@ jobs:
             echo "Unauthenticated chapter-$chapter HTTP $status"
             test "$status" = 401 || test "$status" = 403 || test "$status" = 404
           done
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/$query" -o /tmp/home.html
+          if grep -Fq 'パワーストーンアイテムを手がける' /tmp/home.html; then
+            echo 'Homepage copy: old sales claim remains' >&2
+            exit 1
+          fi
+          grep -Fq '石の個性と意味を知り、あなたの願いに寄り添う一粒を。' /tmp/home.html
+          echo 'Homepage copy: requested sales claim absent; remaining hero copy present'
           echo 'Read-only rollout inspection complete; no real checkout or payment performed.'
