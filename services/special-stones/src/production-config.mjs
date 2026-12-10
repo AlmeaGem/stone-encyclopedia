@@ -29,7 +29,10 @@ export function readProductionConfig(env) {
     if (env.SPECIAL_STONES_FIXED_PRICE_TAX_APPROVED !== 'true')
       throw Error('Tax configuration approval required');
     stripeSecret = required(env, 'STRIPE_LIVE_SECRET_KEY');
-    if (!stripeSecret.startsWith('sk_live_'))
+    if (
+      !stripeSecret.startsWith('sk_live_') &&
+      !stripeSecret.startsWith('rk_live_')
+    )
       throw Error('Live Stripe key required');
     stripeWebhook = required(env, 'STRIPE_LIVE_WEBHOOK_SECRET');
     if (!stripeWebhook.startsWith('whsec_'))
