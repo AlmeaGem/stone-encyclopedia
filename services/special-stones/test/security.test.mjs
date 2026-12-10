@@ -638,11 +638,8 @@ test('paid subscription works until end, survives scheduled cancellation, expire
 test('a second paid invoice extends membership once; failed renewal does not', async () => {
   const f = fixtures();
   monthlyFixture(f);
-  assert.equal(
-    (await f.webhook(event('evt_FirstPeriod', 'invoice.paid', { id: 'in_One' })))
-      .status,
-    200,
-  );
+  const first = event('evt_FirstPeriod', 'invoice.paid', { id: 'in_One' });
+  assert.equal((await f.webhook(first)).status, 200);
   f.state.now = 1700000100;
   assert.equal(
     (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
