@@ -738,3 +738,56 @@ test('rejected billing configuration preserves members and closes every billing 
     503,
   );
 });
+
+test('disabled-billing diagnostic checks configuration without opening checkout or exposing secrets', async () => {
+  const e = {
+    ...env,
+    SPECIAL_STONES_LIVE_MEMBERS_ENABLED: 'true',
+    SPECIAL_STONES_LIVE_SALES_ENABLED: 'false',
+    SPECIAL_STONES_LIVE_BILLING_ENABLED: 'false',
+  };
+  const logs = [];
+  const info = console.info;
+  const error = console.error;
+  console.info = (...args) => logs.push(args);
+  console.error = (...args) => logs.push(args);
+  try {
+    const request = (headers = {}) =>
+      new Request(e.SPECIAL_STONES_LIVE_ORIGIN + '/api/stripe/webhook', {
+        method: 'POST',
+        headers,
+      });
+    const normal = await worker.fetch(request(), e);
+    assert.equal(normal.status, 503);
+    assert.equal(logs.length, 0);
+    const headers = { 'x-almea-billing-preflight': '1' };
+    for (const [overrides, code] of [
+      [{}, 'CONFIG_VALID'],
+      [{ STRIPE_LIVE_SECRET_KEY: '' }, 'STRIPE_KEY_MISSING'],
+      [
+        { STRIPE_LIVE_SECRET_KEY: 'sk_test_not_for_live' },
+        'STRIPE_KEY_FORMAT',
+      ],
+      [{ STRIPE_LIVE_WEBHOOK_SECRET: '' }, 'WEBHOOK_SECRET_MISSING'],
+      [{ STRIPE_LIVE_WEBHOOK_SECRET: 'wrong' }, 'WEBHOOK_SECRET_FORMAT'],
+    ]) {
+      const response = await worker.fetch(request(headers), {
+        ...e,
+        ...overrides,
+      });
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), { error: 'Billing unavailable' });
+      assert.deepEqual(logs.pop(), ['ALMEA_BILLING_PREFLIGHT', code]);
+    }
+    assert.equal(logs.length, 0);
+    const signed = await worker.fetch(
+      request({ ...headers, 'stripe-signature': 'fixture' }),
+      e,
+    );
+    assert.equal(signed.status, 503);
+    assert.equal(logs.length, 0);
+  } finally {
+    console.info = info;
+    console.error = error;
+  }
+});
