@@ -1,0 +1,51 @@
+name: Inspect live sales rollout without transactions
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-live-sales-rollout.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect production frontend and protected endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://almeagem.com
+          query="?release_probe=${GITHUB_SHA}"
+          script=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/__special-members__/app.js$query")
+          if grep -Fq 'const ALMEA_SALES_ENABLED = true;' <<< "$script"; then
+            echo 'Member UI sales flag: true'
+          elif grep -Fq 'const ALMEA_SALES_ENABLED = false;' <<< "$script"; then
+            echo 'Member UI sales flag: false'
+          else
+            echo 'Unknown member sales flag' >&2
+            exit 1
+          fi
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/special-stones/$query" -o /tmp/catalog.html
+          if grep -Fq '購入・月額会員の受付は準備中です。' /tmp/catalog.html; then
+            echo 'Public catalog: sales pending'
+          else
+            echo 'Public catalog: pending message absent (not proof of checkout availability)'
+          fi
+          webhook=$(curl -sS --max-time 20 -o /tmp/webhook.json -w '%{http_code}' -X POST "$base/api/stripe/webhook" -H 'Content-Type: application/json' -d '{}')
+          echo "Unsigned webhook HTTP $webhook"
+          test "$webhook" = 400
+          jq -e '.error == "Invalid webhook"' /tmp/webhook.json >/dev/null
+          checkout=$(curl -sS --max-time 20 -o /tmp/checkout.json -w '%{http_code}' -X POST "$base/api/checkout" -H 'Content-Type: application/json' -H "Origin: $base" -d '{}')
+          echo "Unauthenticated checkout HTTP $checkout"
+          if [ "$checkout" = 503 ]; then
+            jq -e '.error == "Billing unavailable"' /tmp/checkout.json >/dev/null
+          else
+            test "$checkout" = 401
+          fi
+          for chapter in one two three four five six seven eight nine ten eleven twelve; do
+            status=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$base/api/articles/chapter-$chapter")
+            echo "Unauthenticated chapter-$chapter HTTP $status"
+            test "$status" = 401 || test "$status" = 403 || test "$status" = 404
+          done
+          echo 'Read-only rollout inspection complete; no real checkout or payment performed.'
