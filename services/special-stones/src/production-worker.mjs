@@ -35,6 +35,23 @@ function readRequestConfig(env) {
   }
 }
 
+// A deliberately requested local configuration check, with no Stripe calls.
+function logBillingPreflight(env) {
+  try {
+    readProductionConfig({
+      ...env,
+      SPECIAL_STONES_LIVE_SALES_ENABLED: 'false',
+      SPECIAL_STONES_LIVE_BILLING_ENABLED: 'true',
+    });
+    console.info('ALMEA_BILLING_PREFLIGHT', 'CONFIG_VALID');
+  } catch (error) {
+    console.error(
+      'ALMEA_BILLING_PREFLIGHT',
+      billingConfigErrors.get(error?.message) || 'CORE_CONFIG_INVALID',
+    );
+  }
+}
+
 // Production member interface. Private content is never embedded in the HTML.
 export default {
   async fetch(request, env) {
@@ -46,6 +63,17 @@ export default {
           headers: { 'Cache-Control': 'no-store' },
         });
       const path = new URL(request.url).pathname;
+      // Only log a fixed code for the explicit unsigned diagnostic probe.
+      // The existing disabled-billing response is unchanged.
+      if (
+        !config.billingEnabled &&
+        env.SPECIAL_STONES_LIVE_BILLING_ENABLED !== 'true' &&
+        path === '/api/stripe/webhook' &&
+        request.method === 'POST' &&
+        !request.headers.has('stripe-signature') &&
+        request.headers.get('x-almea-billing-preflight') === '1'
+      )
+        logBillingPreflight(env);
       if (
         request.method === 'GET' &&
         (path === new URL(config.testReturnUrl).pathname ||
