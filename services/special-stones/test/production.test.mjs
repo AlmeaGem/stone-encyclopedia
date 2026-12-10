@@ -50,6 +50,26 @@ test('production is closed by default and refuses sandbox values', async () => {
   assert.equal(config.livemode, true);
   assert.equal(config.bucket, 'special-stones-live-private');
 });
+test('production accepts restricted live Stripe keys but rejects other key types', () => {
+  const restricted = 'rk_live_fixture';
+  const config = readProductionConfig({
+    ...env,
+    STRIPE_LIVE_SECRET_KEY: restricted,
+  });
+  assert.equal(config.stripeSecret, restricted);
+  for (const invalid of [
+    'rk_test_fixture',
+    'sk_test_fixture',
+    'pk_live_fixture',
+    'whsec_fixture',
+    'sk_org_fixture',
+  ]) {
+    assert.throws(() =>
+      readProductionConfig({ ...env, STRIPE_LIVE_SECRET_KEY: invalid }),
+    );
+  }
+});
+
 test('live event processing rejects test events and test handler rejects live events', async () => {
   const live = readProductionConfig(env);
   const event = {
