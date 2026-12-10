@@ -635,6 +635,71 @@ test('paid subscription works until end, survives scheduled cancellation, expire
     403,
   );
 });
+test('a second paid invoice extends membership once; failed renewal does not', async () => {
+  const f = fixtures();
+  monthlyFixture(f);
+  assert.equal(
+    (await f.webhook(event('evt_FirstPeriod', 'invoice.paid', { id: 'in_One' })))
+      .status,
+    200,
+  );
+  f.state.now = 1700000100;
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
+    403,
+  );
+  f.records.invoices.set('in_Two', {
+    ...f.records.invoices.get('in_One'),
+    id: 'in_Two',
+    lines: {
+      data: [
+        {
+          pricing: { price_details: { price: config.monthlyPrice } },
+          period: { start: 1700000100, end: 1700000200 },
+        },
+      ],
+    },
+  });
+  f.records.payments.set('in_Two', {
+    has_more: false,
+    data: [
+      {
+        livemode: false,
+        status: 'paid',
+        amount_paid: 580,
+        currency: 'jpy',
+        payment: { type: 'payment_intent', payment_intent: 'pi_MonthTwo' },
+      },
+    ],
+  });
+  const renewed = event('evt_SecondPeriod', 'invoice.paid', { id: 'in_Two' });
+  assert.equal((await f.webhook(renewed)).status, 200);
+  assert.equal((await f.webhook(renewed)).status, 200);
+  assert.equal(f.state.periods.length, 2);
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
+    200,
+  );
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'bob' })).status,
+    403,
+  );
+  f.state.now = 1700000200;
+  assert.equal(
+    (
+      await f.webhook(
+        event('evt_FailedNext', 'invoice.payment_failed', { id: 'in_Three' }),
+      )
+    ).status,
+    200,
+  );
+  assert.equal(f.state.periods.length, 2);
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
+    403,
+  );
+});
+
 test('single grant remains after a separate subscription expires or is refunded', async () => {
   const f = fixtures();
   f.state.grants.push({
