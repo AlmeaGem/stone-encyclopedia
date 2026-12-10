@@ -764,10 +764,7 @@ test('disabled-billing diagnostic checks configuration without opening checkout 
     for (const [overrides, code] of [
       [{}, 'CONFIG_VALID'],
       [{ STRIPE_LIVE_SECRET_KEY: '' }, 'STRIPE_KEY_MISSING'],
-      [
-        { STRIPE_LIVE_SECRET_KEY: 'sk_test_not_for_live' },
-        'STRIPE_KEY_FORMAT',
-      ],
+      [{ STRIPE_LIVE_SECRET_KEY: 'sk_test_not_for_live' }, 'STRIPE_KEY_FORMAT'],
       [{ STRIPE_LIVE_WEBHOOK_SECRET: '' }, 'WEBHOOK_SECRET_MISSING'],
       [{ STRIPE_LIVE_WEBHOOK_SECRET: 'wrong' }, 'WEBHOOK_SECRET_FORMAT'],
     ]) {
