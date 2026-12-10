@@ -194,8 +194,13 @@ export function createHandler(
         return response(400, { error: 'Invalid webhook' });
       }
       try {
-        await processStripeEvent(event, { stripe, db }, config);
-        return response(200, { received: true });
+        const result = await processStripeEvent(event, { stripe, db }, config);
+        return response(
+          200,
+          result === 'billing_preflight_verified'
+            ? { received: true, billing_preflight: 'verified' }
+            : { received: true },
+        );
       } catch {
         return response(503, { error: 'Webhook processing unavailable' });
       }

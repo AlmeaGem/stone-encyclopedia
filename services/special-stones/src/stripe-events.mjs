@@ -16,6 +16,40 @@ export async function processStripeEvent(event, { stripe, db }, config) {
   );
   const singleAmount = config.livemode === true ? 180 : 150;
   const monthlyAmount = config.livemode === true ? 620 : 580;
+  // A narrowly scoped, Stripe-signed, non-payment release probe. It runs only
+  // while new sales are closed and cannot create orders or grant access.
+  if (
+    config.livemode === true &&
+    config.billingEnabled === true &&
+    config.salesEnabled === false &&
+    event.type === 'price.updated' &&
+    event.data?.object?.metadata?.almea_release_probe === 'verify-v1' &&
+    [config.singlePrice, config.monthlyPrice].includes(event.data.object.id)
+  ) {
+    const [single, monthly] = await Promise.all([
+      stripe.prices.retrieve(config.singlePrice),
+      stripe.prices.retrieve(config.monthlyPrice),
+    ]);
+    for (const [price, priceId, amount] of [
+      [single, config.singlePrice, singleAmount],
+      [monthly, config.monthlyPrice, monthlyAmount],
+    ]) {
+      check(
+        price.id === priceId &&
+          price.livemode === true &&
+          price.active === true &&
+          price.currency === 'jpy' &&
+          price.unit_amount === amount &&
+          price.tax_behavior === 'inclusive',
+      );
+    }
+    check(
+      !single.recurring &&
+        monthly.recurring?.interval === 'month' &&
+        monthly.recurring?.interval_count === 1,
+    );
+    return 'billing_preflight_verified';
+  }
   if (
     event.type === 'checkout.session.completed' ||
     event.type === 'checkout.session.async_payment_succeeded'
