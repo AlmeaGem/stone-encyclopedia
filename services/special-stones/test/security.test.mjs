@@ -151,8 +151,7 @@ function fixtures(activeConfig = config) {
           livemode: false,
           active: true,
           currency: 'jpy',
-          unit_amount:
-            id === config.singlePrice ? amounts.single : amounts.monthly,
+          unit_amount: amounts[id === config.singlePrice ? 'single' : 'monthly'],
           tax_behavior: 'inclusive',
           recurring:
             id === config.monthlyPrice
@@ -1043,11 +1042,12 @@ test('current sandbox prices support checkout, paid access and renewal', async (
     const f = fixtures(currentConfig);
     const body =
       kind === 'single' ? { kind, article_id: 'chapter-one' } : { kind };
-    assert.equal(
-      (await f.request('/api/checkout', { method: 'POST', token: 'alice', body }))
-        .status,
-      200,
-    );
+    const checkout = await f.request('/api/checkout', {
+      method: 'POST',
+      token: 'alice',
+      body,
+    });
+    assert.equal(checkout.status, 200);
     assert.equal(
       [...f.state.orders.values()][0].expected_amount,
       kind === 'single' ? 180 : 620,
@@ -1068,11 +1068,8 @@ test('current sandbox prices support checkout, paid access and renewal', async (
   assert.equal(single.state.grants.length, 1);
   const f = fixtures(currentConfig);
   monthlyFixture(f);
-  assert.equal(
-    (await f.webhook(event('evt_CurrentFirst', 'invoice.paid', { id: 'in_One' })))
-      .status,
-    200,
-  );
+  const first = event('evt_CurrentFirst', 'invoice.paid', { id: 'in_One' });
+  assert.equal((await f.webhook(first)).status, 200);
   f.state.now = 1700000100;
   f.records.invoices.set('in_Two', {
     ...f.records.invoices.get('in_One'),
