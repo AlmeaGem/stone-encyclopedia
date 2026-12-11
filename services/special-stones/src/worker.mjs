@@ -17,7 +17,11 @@ export default {
           url.pathname === '/__special-test__/app.js')
       ) {
         const script = url.pathname === '/__special-test__/app.js';
-        return new Response(script ? testScript : testHtml, {
+        const html =
+          config.testPriceSet === 'current'
+            ? testHtml.replace('¥150', '¥180').replace('¥580', '¥620')
+            : testHtml;
+        return new Response(script ? testScript : html, {
           headers: {
             'Content-Type': script
               ? 'text/javascript; charset=utf-8'
