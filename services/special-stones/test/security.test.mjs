@@ -147,11 +147,12 @@ function fixtures(activeConfig = config) {
     webhooks: sdk.webhooks,
     prices: {
       async retrieve(id) {
+        const kind = id === config.singlePrice ? 'single' : 'monthly';
         return {
           livemode: false,
           active: true,
           currency: 'jpy',
-          unit_amount: amounts[id === config.singlePrice ? 'single' : 'monthly'],
+          unit_amount: amounts[kind],
           tax_behavior: 'inclusive',
           recurring:
             id === config.monthlyPrice
