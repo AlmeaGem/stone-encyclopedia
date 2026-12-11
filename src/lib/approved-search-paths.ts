@@ -1,12 +1,11 @@
 /**
- * Explicitly approved for Google Search on 2026-11-07.
+ * Explicit search inventory: original approval and 2026-12-12 public preview expansion.
  * This static allowlist must not grow when new catalog entries are added.
  * Changes to it require a separate editorial approval.
  */
 export const approvedSearchPaths: readonly string[] = [
   '',
   'stones/',
-  'find-your-stone/',
   'stones/obsidian/',
   'stones/chiastolite/',
   'stones/jet/',
@@ -251,4 +250,17 @@ export const approvedSearchPaths: readonly string[] = [
   'stories/protection-and-purification/',
   'stories/mysterious-light/',
   'about/',
+  'premium/',
+  'special-stones/',
+  'special-stones/chapter-one/',
+  'special-stones/chapter-two/',
+  'special-stones/chapter-three/',
+  'special-stones/chapter-four/',
+  'special-stones/chapter-five/',
+  'special-stones/chapter-six/',
+  'special-stones/chapter-seven/',
+  'special-stones/chapter-eight/',
+  'special-stones/chapter-nine/',
+  'special-stones/chapter-ten/',
+  'special-stones/chapter-eleven/',
 ];
