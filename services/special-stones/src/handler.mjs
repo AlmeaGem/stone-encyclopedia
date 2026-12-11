@@ -384,7 +384,7 @@ export function createHandler(
         const priceId =
           kind === 'single' ? config.singlePrice : config.monthlyPrice;
         const amount =
-          config.livemode === true
+          config.livemode === true || config.testPriceSet === 'current'
             ? kind === 'single'
               ? 180
               : 620

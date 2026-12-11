@@ -12,7 +12,9 @@ const config = {
   stripeWebhook: 'whsec_test_fixture',
 };
 const orderId = '00000000-0000-4000-8000-000000000001';
-function fixtures() {
+function fixtures(activeConfig = config) {
+  const current = activeConfig.testPriceSet === 'current';
+  const amounts = { single: current ? 180 : 150, monthly: current ? 620 : 580 };
   const state = {
     events: new Set(),
     orders: new Map(),
@@ -145,11 +147,12 @@ function fixtures() {
     webhooks: sdk.webhooks,
     prices: {
       async retrieve(id) {
+        const kind = id === config.singlePrice ? 'single' : 'monthly';
         return {
           livemode: false,
           active: true,
           currency: 'jpy',
-          unit_amount: id === config.singlePrice ? 150 : 580,
+          unit_amount: amounts[kind],
           tax_behavior: 'inclusive',
           recurring:
             id === config.monthlyPrice
@@ -206,7 +209,7 @@ function fixtures() {
       return new Blob([key], { type: 'application/octet-stream' });
     },
   };
-  const handler = createHandler({ auth, db, storage, stripe }, config);
+  const handler = createHandler({ auth, db, storage, stripe }, activeConfig);
   const request = (
     path,
     { token, method = 'GET', body, signature, origin, cookie } = {},
@@ -238,7 +241,17 @@ function fixtures() {
       signature,
     });
   };
-  return { state, db, auth, stripe, records, handler, request, webhook };
+  return {
+    state,
+    db,
+    auth,
+    stripe,
+    records,
+    handler,
+    request,
+    webhook,
+    amounts,
+  };
 }
 const event = (id, type, object) => ({
   id,
@@ -254,7 +267,7 @@ function singleFixture(f) {
     kind: 'single',
     stripe_session_id: 'cs_test_One',
     expected_price_id: config.singlePrice,
-    expected_amount: 150,
+    expected_amount: f.amounts.single,
     currency: 'jpy',
   });
   f.records.sessions.set('cs_test_One', {
@@ -265,7 +278,7 @@ function singleFixture(f) {
     payment_status: 'paid',
     client_reference_id: orderId,
     currency: 'jpy',
-    amount_total: 150,
+    amount_total: f.amounts.single,
     payment_intent: 'pi_One',
     line_items: { data: [{ quantity: 1, price: { id: config.singlePrice } }] },
   });
@@ -278,7 +291,7 @@ function monthlyFixture(f) {
     kind: 'subscription',
     stripe_session_id: 'cs_test_Sub',
     expected_price_id: config.monthlyPrice,
-    expected_amount: 580,
+    expected_amount: f.amounts.monthly,
     currency: 'jpy',
   });
   f.records.sessions.set('cs_test_Sub', {
@@ -300,7 +313,7 @@ function monthlyFixture(f) {
     livemode: false,
     status: 'paid',
     currency: 'jpy',
-    amount_paid: 580,
+    amount_paid: f.amounts.monthly,
     parent: { subscription_details: { subscription: 'sub_One' } },
     lines: {
       data: [
@@ -317,7 +330,7 @@ function monthlyFixture(f) {
       {
         livemode: false,
         status: 'paid',
-        amount_paid: 580,
+        amount_paid: f.amounts.monthly,
         currency: 'jpy',
         payment: { type: 'payment_intent', payment_intent: 'pi_Month' },
       },
@@ -1019,6 +1032,81 @@ test('checkout uses only the server-configured test return URL', async () => {
         body: { kind: 'subscription' },
       })
     ).status,
+    403,
+  );
+});
+
+// The opt-in sandbox price set uses production amounts but still rejects live objects.
+test('current sandbox prices support checkout, paid access and renewal', async () => {
+  const currentConfig = { ...config, testPriceSet: 'current' };
+  for (const kind of ['single', 'subscription']) {
+    const f = fixtures(currentConfig);
+    const body =
+      kind === 'single' ? { kind, article_id: 'chapter-one' } : { kind };
+    const checkout = await f.request('/api/checkout', {
+      method: 'POST',
+      token: 'alice',
+      body,
+    });
+    assert.equal(checkout.status, 200);
+    assert.equal(
+      [...f.state.orders.values()][0].expected_amount,
+      kind === 'single' ? 180 : 620,
+    );
+  }
+  const single = fixtures(currentConfig);
+  singleFixture(single);
+  assert.equal(
+    (
+      await single.webhook(
+        event('evt_CurrentSingle', 'checkout.session.completed', {
+          id: 'cs_test_One',
+        }),
+      )
+    ).status,
+    200,
+  );
+  assert.equal(single.state.grants.length, 1);
+  const f = fixtures(currentConfig);
+  monthlyFixture(f);
+  const first = event('evt_CurrentFirst', 'invoice.paid', { id: 'in_One' });
+  assert.equal((await f.webhook(first)).status, 200);
+  f.state.now = 1700000100;
+  f.records.invoices.set('in_Two', {
+    ...f.records.invoices.get('in_One'),
+    id: 'in_Two',
+    lines: {
+      data: [
+        {
+          pricing: { price_details: { price: config.monthlyPrice } },
+          period: { start: 1700000100, end: 1700000200 },
+        },
+      ],
+    },
+  });
+  f.records.payments.set('in_Two', {
+    has_more: false,
+    data: [
+      {
+        livemode: false,
+        status: 'paid',
+        amount_paid: 620,
+        currency: 'jpy',
+        payment: { type: 'payment_intent', payment_intent: 'pi_CurrentTwo' },
+      },
+    ],
+  });
+  const renewal = event('evt_CurrentRenewal', 'invoice.paid', { id: 'in_Two' });
+  assert.equal((await f.webhook(renewal)).status, 200);
+  assert.equal((await f.webhook(renewal)).status, 200);
+  assert.equal(f.state.periods.length, 2);
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
+    200,
+  );
+  f.state.now = 1700000200;
+  assert.equal(
+    (await f.request('/api/articles/chapter-one', { token: 'alice' })).status,
     403,
   );
 });
