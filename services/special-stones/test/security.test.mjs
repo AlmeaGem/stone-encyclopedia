@@ -241,7 +241,17 @@ function fixtures(activeConfig = config) {
       signature,
     });
   };
-  return { state, db, auth, stripe, records, handler, request, webhook, amounts };
+  return {
+    state,
+    db,
+    auth,
+    stripe,
+    records,
+    handler,
+    request,
+    webhook,
+    amounts,
+  };
 }
 const event = (id, type, object) => ({
   id,
