@@ -11,8 +11,8 @@ assert.ok(base?.startsWith('/'), 'BASE_PATH must begin with /');
 const site = `${origin.replace(/\/$/, '')}${base.replace(/\/?$/, '/')}`;
 const xml = readFileSync(resolve(dist, 'sitemap.xml'), 'utf8');
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-assert.equal(urls.length, 247, 'exactly 247 explicitly approved URLs');
-assert.equal(new Set(urls).size, 247, 'sitemap URLs must be unique');
+assert.equal(urls.length, 259, 'exactly 259 explicitly approved URLs');
+assert.equal(new Set(urls).size, 259, 'sitemap URLs must be unique');
 const indexed = new Set(urls);
 assert.deepEqual(
   [...indexed].sort(),
@@ -30,9 +30,7 @@ for (const url of urls) {
   const html = readFileSync(filename, 'utf8');
   assert.match(
     html,
-    path === 'find-your-stone/'
-      ? /<meta name="robots" content="noindex,nofollow"/
-      : /<meta name="robots" content="index,follow"/,
+    /<meta name="robots" content="index,follow"/,
     'published robots policy: ' + path,
   );
   assert.ok(
@@ -69,6 +67,7 @@ for (const path of approvedSearchPaths.filter(
 }
 for (const path of [
   'diagnosis/',
+  'find-your-stone/',
   'sample-report/',
   'library/',
   'terms/',
@@ -94,5 +93,5 @@ assert.match(missing, /<meta name="robots" content="noindex,nofollow"/);
 assert.ok(!missing.includes('rel="canonical"'), '404 must have no canonical');
 assert.ok(!missing.includes('property="og:url"'), '404 must have no og:url');
 console.log(
-  'SEO release dry-run: 247 approved URLs, 9 excluded/error routes, canonical and robots verified.',
+  'SEO release dry-run: 259 approved URLs, 10 excluded/error routes, canonical and robots verified.',
 );
