@@ -53,6 +53,7 @@ import {
   categories,
 } from '../../lib/content';
 import { pathTo, canonical } from '../../lib/urls';
+import { stoneSearchMetadata } from '../../lib/stone-search-metadata';
 export function getStaticPaths() {
   return stones.map((stone) => ({
     params: { slug: stone.slug },
@@ -60,6 +61,7 @@ export function getStaticPaths() {
   }));
 }
 const { stone } = Astro.props;
+const searchMetadata = stoneSearchMetadata(stone);
 const priority = priorityCopy[stone.id as keyof typeof priorityCopy] ?? priorityB[stone.id as keyof typeof priorityB];
 const stoneHasSupplement = stone.id in firstFive || stone.id in secondFive || stone.id in thirdFive || stone.id in fourthFive;
 const protectStoneNames = ['amber', 'anhydrite', 'black-onyx', 'moonstone', 'garden-quartz', 'garnet', 'carnelian', 'chalcedony', 'rock-crystal', 'chrysocolla', 'kunzite'].includes(stone.slug) || ['s110', 's069', 's070', 's134', 's053'].includes(stone.id);
@@ -113,9 +115,9 @@ const schema = {
 ---
 
 <Page
-  title={`${stone.name}（${stone.english}）の特徴・意味・選び方`}
+  title={searchMetadata.title}
   path={`stones/${stone.slug}/`}
-  description={`${stone.name}の鉱物・素材、組成・硬度、品質と選び方、歴史・伝承、象徴的な意味、組み合わせ、取り扱いを紹介します。`}
+  description={searchMetadata.description}
   schema={schema}
   safeArea
 >
