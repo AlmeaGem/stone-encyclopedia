@@ -22,9 +22,14 @@ const picks = ['s107', 's134', 's110', 's133', 's205', 's187'].map((id) =>
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: '天然石・パワーストーン大図鑑',
+    alternateName: 'ALMÉA GEM',
     url: canonical(),
     inLanguage: 'ja-JP',
-    publisher: { '@type': 'Organization', name: 'ALMÉA GEM' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'ALMÉA GEM',
+      url: canonical(),
+    },
   }}
 >
   <section class="home-hero wrap typography-hero">

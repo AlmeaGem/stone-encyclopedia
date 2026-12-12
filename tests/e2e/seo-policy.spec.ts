@@ -26,8 +26,27 @@ const searchCandidatePaths = [
     .map((article) => `articles/${article.slug}/`),
   ...themes.map((theme) => `stories/${theme.id}/`),
   'about/',
+  'premium/',
+  'special-stones/',
+  'special-stones/chapter-one/',
+  'special-stones/chapter-two/',
+  'special-stones/chapter-three/',
+  'special-stones/chapter-four/',
+  'special-stones/chapter-five/',
+  'special-stones/chapter-six/',
+  'special-stones/chapter-seven/',
+  'special-stones/chapter-eight/',
+  'special-stones/chapter-nine/',
+  'special-stones/chapter-ten/',
+  'special-stones/chapter-eleven/',
 ];
-const noindexPaths = ['diagnosis/', 'sample-report/', 'library/', '404/'];
+const noindexPaths = [
+  'diagnosis/',
+  'find-your-stone/',
+  'sample-report/',
+  'library/',
+  '404/',
+];
 const reviewPaths = ['terms/', 'privacy/', 'contact/', 'commerce/', 'refund/'];
 
 test('all classified pages remain noindex with correct canonicals and an empty unapproved sitemap', async ({
@@ -40,12 +59,10 @@ test('all classified pages remain noindex with correct canonicals and an empty u
     ...reviewPaths,
   ];
   expect(new Set(paths).size).toBe(paths.length);
-  expect(new Set(searchCandidatePaths)).toEqual(
-    new Set(approvedSearchPaths.filter((path) => path !== 'find-your-stone/')),
-  );
+  expect(new Set(searchCandidatePaths)).toEqual(new Set(approvedSearchPaths));
   expect(new Set(paths)).toEqual(
     new Set([
-      ...approvedSearchPaths.filter((path) => path !== 'find-your-stone/'),
+      ...approvedSearchPaths,
       ...noindexPaths.filter((path) => path !== '404/'),
       ...reviewPaths,
     ]),

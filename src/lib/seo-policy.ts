@@ -10,7 +10,6 @@ export type SearchPolicy = 'candidate' | 'noindex' | 'review' | 'unknown';
 export const searchCandidatePaths: readonly string[] = [
   '',
   'stones/',
-  'find-your-stone/',
   ...stones.map((stone) => `stones/${stone.slug}/`),
   'wishes/',
   ...categories.map((category) => `wishes/${category.id}/`),
@@ -20,11 +19,25 @@ export const searchCandidatePaths: readonly string[] = [
   ...articles.map((article) => `articles/${article.slug}/`),
   ...themes.map((theme) => `stories/${theme.id}/`),
   'about/',
+  'premium/',
+  'special-stones/',
+  'special-stones/chapter-one/',
+  'special-stones/chapter-two/',
+  'special-stones/chapter-three/',
+  'special-stones/chapter-four/',
+  'special-stones/chapter-five/',
+  'special-stones/chapter-six/',
+  'special-stones/chapter-seven/',
+  'special-stones/chapter-eight/',
+  'special-stones/chapter-nine/',
+  'special-stones/chapter-ten/',
+  'special-stones/chapter-eleven/',
 ];
 
 /** Always keep user-specific, unfinished and error pages out of search. */
 export const noindexPaths: readonly string[] = [
   'diagnosis/',
+  'find-your-stone/',
   'sample-report/',
   'library/',
   '404/',
@@ -76,8 +89,8 @@ export function validateApprovedSearchPaths(
 
 export const sitemapPaths = validateApprovedSearchPaths(approvedSearchPaths);
 if (
-  searchCandidatePaths.length !== 247 ||
-  sitemapPaths.length !== 247 ||
+  searchCandidatePaths.length !== 259 ||
+  sitemapPaths.length !== 259 ||
   searchCandidatePaths.some((path) => !sitemapPaths.includes(path))
 )
   throw new Error(
@@ -91,9 +104,7 @@ export function robotsForPath(
   approvals: readonly string[] = sitemapPaths,
 ): string {
   const approved = validateApprovedSearchPaths(approvals);
-  // Preserve the already published diagnostic page's noindex status, even
-  // though the current published sitemap includes its URL.
-  return released && path !== 'find-your-stone/' && approved.includes(path)
+  return released && approved.includes(path)
     ? 'index,follow'
     : 'noindex,nofollow';
 }
