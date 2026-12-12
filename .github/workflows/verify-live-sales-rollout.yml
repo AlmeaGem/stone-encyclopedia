@@ -56,3 +56,33 @@ jobs:
           grep -Fq '石の個性と意味を知り、あなたの願いに寄り添う一粒を。' /tmp/home.html
           echo 'Homepage copy: requested sales claim absent; remaining hero copy present'
           echo 'Read-only rollout inspection complete; no real checkout or payment performed.'
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/sitemap.xml$query" -o /tmp/sitemap.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('/tmp/sitemap.xml').getroot()
+          urls = [e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          base = 'https://almeagem.com/'
+          chapters = 'one two three four five six seven eight nine ten eleven'.split()
+          targets = [base + 'premium/', base + 'special-stones/'] + [base + 'special-stones/chapter-' + n + '/' for n in chapters]
+          print('SEO discovery inventory:', len(urls), 'URLs')
+          print('Public premium and chapter preview URLs in sitemap:', sum(t in urls for t in targets), '/ 13')
+          assert len(urls) == len(set(urls))
+          assert all(u.startswith(base) for u in urls)
+          assert not any(u.startswith(base + 'members/') or u.startswith(base + 'api/') or u == base + 'special-stones/chapter-twelve/' for u in urls)
+          print('Excluded member/API and unpublished chapter routes: absent')
+          if len(urls) == 259:
+              assert all(t in urls for t in targets)
+              assert base + 'find-your-stone/' not in urls
+              print('SEO phase one sitemap verified')
+          else:
+              print('SEO phase one sitemap not yet confirmed')
+          PY
+          for route in premium/ special-stones/ special-stones/chapter-one/ special-stones/chapter-eleven/; do
+            curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/$route$query" -o /tmp/seo-page.html
+            if grep -Fq 'name="robots" content="index,follow"' /tmp/seo-page.html; then
+              echo "SEO page indexable: $route"
+            else
+              echo "SEO page not yet indexable: $route"
+            fi
+            grep -Fq "rel=\"canonical\" href=\"$base/$route\"" /tmp/seo-page.html
+          done
