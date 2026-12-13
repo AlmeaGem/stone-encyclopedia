@@ -54,6 +54,7 @@ import {
 } from '../../lib/content';
 import { pathTo, canonical } from '../../lib/urls';
 import { stoneSearchMetadata } from '../../lib/stone-search-metadata';
+import { chaptersForStone } from '../../lib/chapter-discovery';
 export function getStaticPaths() {
   return stones.map((stone) => ({
     params: { slug: stone.slug },
@@ -83,6 +84,8 @@ const careSections = manuscript.sections.filter((s) =>
   s.heading.startsWith('取り扱い'),
 );
 const references = publicReferences(stone.sources);
+const relatedChapters = chaptersForStone(stone.slug);
+const citations = [...new Set(references.map((source) => source.url).filter(Boolean))];
 const related = stone.related.map(stoneById).filter(Boolean);
 const cautions = (stone.cautionStoneIds || []).map(stoneById).filter(Boolean);
 const reads = articles.filter((a) => a.stoneIds.includes(stone.id));
@@ -103,8 +106,9 @@ const schema = {
   dateModified: stone.updatedAt,
   inLanguage: 'ja-JP',
   mainEntityOfPage: canonical(`stones/${stone.slug}/`),
-  author: { '@type': 'Organization', name: 'ALMÉA GEM' },
-  publisher: { '@type': 'Organization', name: 'ALMÉA GEM' },
+  author: { '@type': 'Organization', name: 'ALMÉA GEM', url: canonical() },
+  publisher: { '@type': 'Organization', name: 'ALMÉA GEM', url: canonical() },
+  ...(citations.length ? { citation: citations } : {}),
   about: {
     '@type': 'Thing',
     name: stone.name,
@@ -439,6 +443,19 @@ const schema = {
         ))}
       </div>
     </section>
+    {relatedChapters.length > 0 && (
+      <section class="section" aria-labelledby="related-chapter-title">
+        <h2 id="related-chapter-title">この石が登場する特集</h2>
+        <p class="quiet-note">スペシャルストーンの特集紹介は無料、本編は有料です。</p>
+        <div class="related-reads" data-related-chapters>
+          {relatedChapters.map((chapter) => (
+            <a href={pathTo('special-stones/' + chapter.id + '/')}>
+              {chapter.title}（無料紹介） ↗
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
     <ReportNudge kind="stone" />
     <StoneNavigation stoneId={stone.id} />
   </div>
