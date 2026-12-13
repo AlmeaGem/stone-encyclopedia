@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { specialChapters } from '../services/special-stones/src/catalog.mjs';
 import { approvedSearchPaths } from '../src/lib/approved-search-paths';
-import { stonesForChapter, chaptersForStone } from '../src/lib/chapter-discovery';
+import {
+  stonesForChapter,
+  chaptersForStone,
+} from '../src/lib/chapter-discovery';
 
 describe('public chapter discovery', () => {
   it('links exact public stone identities in both directions', () => {
@@ -16,9 +19,10 @@ describe('public chapter discovery', () => {
       for (const stone of stones) {
         expect(approvedSearchPaths).toContain(`stones/${stone.slug}/`);
         expect(stone.status).toBe('published');
-        const featured = chapter.preview.some((gem) => gem.slug === stone.slug);
+        const slug = stone.slug;
+        const featured = chapter.preview.some((gem) => gem.slug === slug);
         expect(featured).toBe(true);
-        const chapterIds = chaptersForStone(stone.slug).map((entry) => entry.id);
+        const chapterIds = chaptersForStone(slug).map((entry) => entry.id);
         expect(chapterIds).toContain(chapter.id);
         unique.add(stone.slug);
         links++;
