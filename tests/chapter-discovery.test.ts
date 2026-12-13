@@ -20,9 +20,8 @@ describe('public chapter discovery', () => {
         expect(chapter.preview.some((gem) => gem.slug === stone.slug)).toBe(
           true,
         );
-        expect(chaptersForStone(stone.slug).map((entry) => entry.id)).toContain(
-          chapter.id,
-        );
+        const chapterIds = chaptersForStone(stone.slug).map((entry) => entry.id);
+        expect(chapterIds).toContain(chapter.id);
         unique.add(stone.slug);
         links++;
       }
@@ -35,10 +34,7 @@ describe('public chapter discovery', () => {
     expect(stonesForChapter('chapter-twelve')).toEqual([]);
     expect(chaptersForStone('gibeon')).toEqual([]);
     expect(chaptersForStone('not-a-real-stone')).toEqual([]);
-    expect(stonesForChapter('chapter-one').map((stone) => stone.slug)).toEqual([
-      'sapphire',
-      'ruby',
-      'emerald',
-    ]);
+    const first = stonesForChapter('chapter-one').map((stone) => stone.slug);
+    expect(first).toEqual(['sapphire', 'ruby', 'emerald']);
   });
 });
