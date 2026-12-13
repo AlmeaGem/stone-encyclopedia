@@ -1,14 +1,30 @@
 ---
 import { pathTo } from '../lib/urls';
+import { stonesForChapter } from '../lib/chapter-discovery';
 import { specialChapters } from '../../services/special-stones/src/catalog.mjs';
 interface Props {
   chapterId: string;
 }
 const { chapterId } = Astro.props;
+const relatedStones = stonesForChapter(chapterId);
 const index = specialChapters.findIndex((c) => c.id === chapterId);
 const previous = index > 0 ? specialChapters[index - 1] : undefined;
 const next = index >= 0 ? specialChapters[index + 1] : undefined;
 ---
+
+{relatedStones.length > 0 && (
+  <section class="chapter-related-stones" aria-labelledby="related-stones">
+    <h2 id="related-stones">登場する石を図鑑で調べる</h2>
+    <p>石の特徴・意味・選び方を無料の天然石図鑑でご覧いただけます。</p>
+    <ul>
+      {relatedStones.map((stone) => (
+        <li>
+          <a href={pathTo('stones/' + stone.slug + '/')}>{stone.name} ↗</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
 
 <nav class="chapter-preview-nav" aria-label="スペシャルストーンの章移動">
   {previous ? (
@@ -31,6 +47,39 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
     <span class="chapter-nav-end">最新の章</span>
   )}
 </nav>
+
+<style>
+  .chapter-related-stones {
+    margin-top: 28px;
+    padding: 18px;
+    border: 1px solid var(--preview-line, #d8bfaf);
+    border-radius: 9px;
+    background: #fffdf9;
+  }
+  .chapter-related-stones h2 {
+    font-size: 1.15rem;
+    margin: 0 0 8px;
+  }
+  .chapter-related-stones p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .chapter-related-stones ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .chapter-related-stones a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--preview-accent, #80574f);
+    overflow-wrap: anywhere;
+  }
+</style>
 
 <style is:global>
   body:has(.chapter-preview-nav) > .history-navigation {

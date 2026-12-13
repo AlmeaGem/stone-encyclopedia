@@ -155,3 +155,42 @@ test('chapter eleven aligns relic artwork and gives each family equal card width
     page.locator('[data-phase="full"] svg circle').nth(1),
   ).toHaveAttribute('fill', '#e5c995');
 });
+
+test('public stone and chapter links are reciprocal without private content', async ({
+  page,
+}) => {
+  await page.goto('/special-stones/chapter-one/');
+  const section = page.locator('.chapter-related-stones');
+  await expect(section.locator('a')).toHaveCount(3);
+  const sapphire = section.getByRole('link', { name: 'サファイア ↗' });
+  await expect(sapphire).toHaveAttribute('href', '/stones/sapphire/');
+  await sapphire.click();
+  const related = page.locator('[data-related-chapters]');
+  await expect(
+    related.locator('a[href="/special-stones/chapter-one/"]'),
+  ).toBeVisible();
+  await expect(related).toContainText('無料紹介');
+  const schemas = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((value) => JSON.parse(value));
+  const article = schemas.find((value) => value['@type'] === 'Article');
+  expect(article.publisher.url).toBeTruthy();
+  const links = await page
+    .locator('#references a')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
+  for (const citation of article.citation || [])
+    expect(links).toContain(citation);
+  await page.goto('/special-stones/');
+  const collectionSchemas = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((value) => JSON.parse(value));
+  const collection = collectionSchemas.find(
+    (value) => value['@type'] === 'CollectionPage',
+  );
+  expect(collection.mainEntity.itemListElement).toHaveLength(11);
+  expect(
+    collection.mainEntity.itemListElement.map(
+      (value: { url: string }) => new URL(value.url).pathname,
+    ),
+  ).toContain('/special-stones/chapter-one/');
+});
