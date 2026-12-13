@@ -11,15 +11,13 @@ describe('public chapter discovery', () => {
     for (const chapter of specialChapters) {
       const stones = stonesForChapter(chapter.id);
       expect(stones.length).toBeGreaterThan(0);
-      expect(new Set(stones.map((stone) => stone.slug)).size).toBe(
-        stones.length,
-      );
+      const slugs = new Set(stones.map((stone) => stone.slug));
+      expect(slugs.size).toBe(stones.length);
       for (const stone of stones) {
         expect(approvedSearchPaths).toContain(`stones/${stone.slug}/`);
         expect(stone.status).toBe('published');
-        expect(chapter.preview.some((gem) => gem.slug === stone.slug)).toBe(
-          true,
-        );
+        const featured = chapter.preview.some((gem) => gem.slug === stone.slug);
+        expect(featured).toBe(true);
         const chapterIds = chaptersForStone(stone.slug).map((entry) => entry.id);
         expect(chapterIds).toContain(chapter.id);
         unique.add(stone.slug);
