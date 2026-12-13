@@ -7,6 +7,23 @@ import {
   specialChapters,
   membershipPrice,
 } from '../../../services/special-stones/src/catalog.mjs';
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'スペシャルストーン',
+  url: canonical('special-stones/'),
+  inLanguage: 'ja-JP',
+  publisher: { '@type': 'Organization', name: 'ALMÉA GEM', url: canonical() },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: specialChapters.map((chapter, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: chapter.title,
+      url: canonical('special-stones/' + chapter.id + '/'),
+    })),
+  },
+};
 const sales =
   launched &&
   import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true' &&
@@ -17,6 +34,7 @@ const sales =
 <Page
   title="天然石・宝石の意味と組み合わせ｜スペシャルストーン"
   path="special-stones/"
+  schema={collectionSchema}
   description="希少な天然石や宝石の伝承、恋愛・金運・守護をテーマにした石の組み合わせを紹介するALMÉA GEMの連載。各章の無料紹介から読む記事を選べます。"
 >
   <div class="wrap collection-page">
