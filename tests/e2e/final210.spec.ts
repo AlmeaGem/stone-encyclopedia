@@ -154,7 +154,9 @@ for (let start = 0; start < stones.length; start += 20) {
         .getAttribute('content');
       expect(description!.length).toBeGreaterThan(20);
       expect(description).toContain(stone.english);
-      expect(description).toContain(stone.mineral.trim().replace(/[。]+$/u, ''));
+      expect(description).toContain(
+        stone.mineral.trim().replace(/[。]+$/u, ''),
+      );
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex,nofollow',
