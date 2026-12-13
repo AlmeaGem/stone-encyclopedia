@@ -151,19 +151,30 @@ jobs:
                   if self.in_title:
                       self.title += data
           samples = json.loads('''[["obsidian","オブシディアン","Obsidian","シリカに富む天然ガラス。独立した鉱物種ではない"],["rose-quartz","ローズクォーツ","Rose Quartz","石英の淡桃色の塊状変種。色は微細なケイ酸塩繊維状内包物等に関連"],["pink-sapphire","ピンクサファイア","Pink Sapphire","桃色のコランダム（鋼玉）宝石変種。微量クロムなどで発色"],["new-jade","ニュージェイド","New Jade","主にサーペンティン系素材の流通名"]]''')
-          titles, descriptions = set(), set()
+          titles, descriptions, failures = set(), set(), []
           for slug, name, english, mineral in samples:
               url = 'https://almeagem.com/stones/' + slug + '/'
-              req = Request(url + '?seo_probe=' + os.environ['GITHUB_SHA'], headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
-              with urlopen(req, timeout=20) as response:
-                  p = Head()
-                  p.feed(response.read().decode('utf-8'))
-              assert p.title == name + 'の意味・特徴・選び方 | 天然石・パワーストーン大図鑑', slug + ': expected new title not found'
-              assert p.description and english in p.description and mineral in p.description and '伝承や象徴的な意味' in p.description, slug + ': expected stone-specific description not found'
-              assert p.canonical == url, slug + ': canonical mismatch'
-              titles.add(p.title)
-              descriptions.add(p.description)
-              print('Production stone metadata verified:', slug)
+              nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+              req = Request(url + '?seo_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              try:
+                  with urlopen(req, timeout=20) as response:
+                      p = Head()
+                      p.feed(response.read().decode('utf-8'))
+                      print(slug, 'HTTP', response.status, 'cache:', response.headers.get('CF-Cache-Status'), 'age:', response.headers.get('Age'), 'etag:', response.headers.get('ETag'), 'final URL:', response.geturl())
+                  checks = {
+                      'title': p.title == name + 'の意味・特徴・選び方 | 天然石・パワーストーン大図鑑',
+                      'description': bool(p.description and english in p.description and mineral in p.description and '伝承や象徴的な意味' in p.description),
+                      'canonical': p.canonical == url,
+                  }
+                  print(slug, 'actual title:', repr(p.title), 'actual description:', repr(p.description), 'checks:', checks)
+                  if not all(checks.values()):
+                      failures.append(slug)
+                  titles.add(p.title)
+                  descriptions.add(p.description)
+              except Exception as e:
+                  print(slug, 'request failed:', type(e).__name__, str(e))
+                  failures.append(slug)
+          print('Production stone metadata sample verification:', len(samples) - len(failures), '/', len(samples))
+          assert not failures, 'Unconfirmed production pages: ' + ', '.join(failures)
           assert len(titles) == len(descriptions) == len(samples)
-          print('Production stone metadata sample verification:', len(samples), '/', len(samples))
           PY
