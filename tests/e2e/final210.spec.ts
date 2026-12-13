@@ -43,7 +43,7 @@ for (let start = 0; start < stones.length; start += 20) {
     });
     const expectedTitles = stones.map(
       (stone: any) =>
-        `${stone.name}（${stone.english}）の特徴・意味・選び方 | 天然石・パワーストーン大図鑑`,
+        `${stone.name}の意味・特徴・選び方 | 天然石・パワーストーン大図鑑`,
     );
     expect(new Set(expectedTitles).size).toBe(210);
     expect(paths.size).toBe(212);
@@ -141,7 +141,7 @@ for (let start = 0; start < stones.length; start += 20) {
       const title = await page.title();
       expect(title).toContain(stone.name);
       expect(title).toBe(
-        `${stone.name}（${stone.english}）の特徴・意味・選び方 | 天然石・パワーストーン大図鑑`,
+        `${stone.name}の意味・特徴・選び方 | 天然石・パワーストーン大図鑑`,
       );
       titles.add(title);
       const canonical = await page
@@ -149,11 +149,14 @@ for (let start = 0; start < stones.length; start += 20) {
         .getAttribute('href');
       expect(new URL(canonical!).pathname).toBe(`/stones/${stone.slug}/`);
       canonicals.add(canonical);
-      expect(
-        (await page
-          .locator('meta[name="description"]')
-          .getAttribute('content'))!.length,
-      ).toBeGreaterThan(20);
+      const description = await page
+        .locator('meta[name="description"]')
+        .getAttribute('content');
+      expect(description!.length).toBeGreaterThan(20);
+      expect(description).toContain(stone.english);
+      expect(description).toContain(
+        stone.mineral.trim().replace(/[。]+$/u, ''),
+      );
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex,nofollow',
