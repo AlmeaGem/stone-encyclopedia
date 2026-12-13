@@ -86,3 +86,33 @@ jobs:
             fi
             grep -Fq "rel=\"canonical\" href=\"$base/$route\"" /tmp/seo-page.html
           done
+      - name: Verify public homepage Search Console tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://almeagem.com/?gsc_probe=${GITHUB_SHA}" -o /tmp/gsc-home.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.head = False
+                  self.values = set()
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'head':
+                      self.head = True
+                  a = dict(attrs)
+                  if self.head and tag == 'meta' and a.get('name') == 'google-site-verification':
+                      self.values.add(a.get('content'))
+              def handle_endtag(self, tag):
+                  if tag == 'head':
+                      self.head = False
+          p = Parser()
+          with open('/tmp/gsc-home.html', encoding='utf-8') as f:
+              p.feed(f.read())
+          old = 'hw2QWSWdIHb4gpg7uLxUUac63WQYpq-NNjg34SV8SK4' in p.values
+          new = 'czUnlXKjh7CnsJ7252hDFvBT056iuiYW46rtL3UBElQ' in p.values
+          print('Production homepage old Search Console tag:', old)
+          print('Production homepage new Search Console tag:', new)
+          assert old and new, 'Production verification tags not yet confirmed'
+          PY
