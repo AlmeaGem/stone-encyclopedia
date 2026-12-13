@@ -13,12 +13,14 @@ const next = index >= 0 ? specialChapters[index + 1] : undefined;
 ---
 
 {relatedStones.length > 0 && (
-  <section class="chapter-related-stones" aria-labelledby="chapter-related-stones-title">
-    <h2 id="chapter-related-stones-title">登場する石を図鑑で調べる</h2>
+  <section class="chapter-related-stones" aria-labelledby="related-stones">
+    <h2 id="related-stones">登場する石を図鑑で調べる</h2>
     <p>石の特徴・意味・選び方を無料の天然石図鑑でご覧いただけます。</p>
     <ul>
       {relatedStones.map((stone) => (
-        <li><a href={pathTo('stones/' + stone.slug + '/')}>{stone.name} ↗</a></li>
+        <li>
+          <a href={pathTo('stones/' + stone.slug + '/')}>{stone.name} ↗</a>
+        </li>
       ))}
     </ul>
   </section>
