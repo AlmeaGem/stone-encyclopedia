@@ -178,3 +178,114 @@ jobs:
           assert not failures, 'Unconfirmed production pages: ' + ', '.join(failures)
           assert len(titles) == len(descriptions) == len(samples)
           PY
+      - name: Verify deployed public chapter discovery (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import json, os, xml.etree.ElementTree as ET
+          base = 'https://almeagem.com/'
+          nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          def get(path):
+              url = base + path
+              req = Request(url + '?discovery_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              with urlopen(req, timeout=20) as response:
+                  assert response.status == 200
+                  assert response.geturl().split('?')[0] == url
+                  return response.read().decode('utf-8')
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__()
+                  self.sections = []
+                  self.links = {'related-chapter-title': set(), 'related-stones': set(), 'references': set()}
+                  self.schemas = []
+                  self.script = None
+                  self.robots = None
+                  self.canonical = None
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'section':
+                      self.sections.append(a.get('aria-labelledby') or a.get('id'))
+                  if tag == 'a' and a.get('href'):
+                      for section in self.sections:
+                          if section in self.links:
+                              self.links[section].add(a['href'])
+                  if tag == 'script' and a.get('type') == 'application/ld+json':
+                      self.script = ''
+                  if tag == 'meta' and a.get('name') == 'robots':
+                      self.robots = a.get('content')
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+              def handle_data(self, data):
+                  if self.script is not None:
+                      self.script += data
+              def handle_endtag(self, tag):
+                  if tag == 'section' and self.sections:
+                      self.sections.pop()
+                  if tag == 'script' and self.script is not None:
+                      self.schemas.append(json.loads(self.script))
+                      self.script = None
+              def schema(self, kind):
+                  return next(s for s in self.schemas if s.get('@type') == kind)
+          def page(path):
+              p = Page(get(path))
+              assert p.robots == 'index,follow', (path, p.robots)
+              assert p.canonical == base + path, (path, p.canonical)
+              return p
+          chapters = 'one two three four five six seven eight nine ten eleven'.split()
+          chapter_paths = {'special-stones/chapter-' + name + '/' for name in chapters}
+          root = ET.fromstring(get('sitemap.xml'))
+          urls = [e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(urls) == len(set(urls)) == 259
+          assert all(u.startswith(base) for u in urls)
+          assert {base + p for p in chapter_paths | {'premium/', 'special-stones/'}} <= set(urls)
+          assert not any(u.startswith(base + p) for u in urls for p in ['members/', 'api/', 'special-stones/chapter-twelve/'])
+          print('Sitemap: 259 unique public URLs; all 13 premium/preview URLs; excluded routes absent')
+          samples = {
+              'sapphire': {'one', 'nine'},
+              'rose-quartz': {'four'},
+              'iolite': {'five', 'ten', 'eleven'},
+          }
+          chapter_samples = {}
+          citation_count = 0
+          for slug, names in samples.items():
+              p = page('stones/' + slug + '/')
+              expected = {'/special-stones/chapter-' + name + '/' for name in names}
+              assert p.links['related-chapter-title'] == expected, (slug, p.links['related-chapter-title'])
+              article = p.schema('Article')
+              assert article['publisher']['url'] == article['author']['url'] == base
+              assert article['isAccessibleForFree'] is True
+              citations = set(article.get('citation', []))
+              assert citations <= p.links['references'], (slug, citations - p.links['references'])
+              citation_count += len(citations)
+              for name in names:
+                  chapter_samples.setdefault(name, set()).add('/stones/' + slug + '/')
+              print('Stone:', slug, 'chapter links:', len(expected), 'visible citations:', len(citations))
+          assert citation_count > 0
+          for name, expected in sorted(chapter_samples.items()):
+              p = page('special-stones/chapter-' + name + '/')
+              assert expected <= p.links['related-stones'], (name, p.links['related-stones'])
+              assert all(base + link.lstrip('/') in urls for link in p.links['related-stones'])
+              if name == 'one':
+                  assert p.links['related-stones'] == {'/stones/sapphire/', '/stones/ruby/', '/stones/emerald/'}
+              print('Chapter:', name, 'public stone links:', len(p.links['related-stones']))
+          html = get('special-stones/')
+          p = Page(html)
+          assert p.robots == 'index,follow' and p.canonical == base + 'special-stones/'
+          collection = p.schema('CollectionPage')
+          assert collection['url'] == base + 'special-stones/'
+          assert collection['publisher']['url'] == base
+          items = collection['mainEntity']
+          assert items['@type'] == 'ItemList'
+          entries = items['itemListElement']
+          assert len(entries) == 11
+          assert [e['position'] for e in entries] == list(range(1, 12))
+          assert [e['url'] for e in entries] == [base + 'special-stones/chapter-' + name + '/' for name in chapters]
+          print('Collection schema: 11 ordered public chapters')
+          assert 'const ALMEA_SALES_ENABLED = true;' in get('__special-members__/app.js')
+          assert '購入・月額会員の受付は準備中です。' not in html
+          print('Existing member sales flag: true; previous catalog pending message absent; no transaction performed')
+          PY
