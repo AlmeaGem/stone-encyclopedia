@@ -116,3 +116,54 @@ jobs:
           print('Production homepage new Search Console tag:', new)
           assert old and new, 'Production verification tags not yet confirmed'
           PY
+      - name: Verify deployed stone-specific search metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import json, os
+          class Head(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_head = False
+                  self.in_title = False
+                  self.title = ''
+                  self.description = None
+                  self.canonical = None
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'head':
+                      self.in_head = True
+                  if self.in_head and tag == 'title':
+                      self.in_title = True
+                  if self.in_head and tag == 'meta' and a.get('name') == 'description':
+                      self.description = a.get('content')
+                  if self.in_head and tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+              def handle_endtag(self, tag):
+                  if tag == 'title':
+                      self.in_title = False
+                  if tag == 'head':
+                      self.in_head = False
+              def handle_data(self, data):
+                  if self.in_title:
+                      self.title += data
+          samples = json.loads('''[["obsidian","オブシディアン","Obsidian","シリカに富む天然ガラス。独立した鉱物種ではない"],["rose-quartz","ローズクォーツ","Rose Quartz","石英の淡桃色の塊状変種。色は微細なケイ酸塩繊維状内包物等に関連"],["pink-sapphire","ピンクサファイア","Pink Sapphire","桃色のコランダム（鋼玉）宝石変種。微量クロムなどで発色"],["new-jade","ニュージェイド","New Jade","主にサーペンティン系素材の流通名"]]''')
+          titles, descriptions = set(), set()
+          for slug, name, english, mineral in samples:
+              url = 'https://almeagem.com/stones/' + slug + '/'
+              req = Request(url + '?seo_probe=' + os.environ['GITHUB_SHA'], headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              with urlopen(req, timeout=20) as response:
+                  p = Head()
+                  p.feed(response.read().decode('utf-8'))
+              assert p.title == name + 'の意味・特徴・選び方 | 天然石・パワーストーン大図鑑', slug + ': expected new title not found'
+              assert p.description and english in p.description and mineral in p.description and '伝承や象徴的な意味' in p.description, slug + ': expected stone-specific description not found'
+              assert p.canonical == url, slug + ': canonical mismatch'
+              titles.add(p.title)
+              descriptions.add(p.description)
+              print('Production stone metadata verified:', slug)
+          assert len(titles) == len(descriptions) == len(samples)
+          print('Production stone metadata sample verification:', len(samples), '/', len(samples))
+          PY
