@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('public editorial information reflects current image and source practices', async ({
-  page,
-}) => {
+test('public editorial transparency', async ({ page }) => {
   await page.goto('/about/');
   await expect(page.locator('main')).toContainText('生成AI');
   await expect(page.locator('main')).toContainText('鑑別');
@@ -15,15 +13,11 @@ test('public editorial information reflects current image and source practices',
   await page.goto('/articles/editorial-policy/');
   await expect(page.locator('article.reading')).toContainText('生成AI');
   await expect(page.locator('article.reading')).toContainText('無料紹介と有料本編');
-  await expect(page.locator('[data-editorial-credit] a')).toHaveAttribute(
-    'href',
-    '/about/',
-  );
+  const credit = page.locator('[data-editorial-credit]');
+  await expect(credit.locator('a')).toHaveAttribute('href', '/about/');
   await page.goto('/stones/sapphire/');
+  await expect(credit.locator('a[href="/about/"]')).toBeVisible();
   await expect(
-    page.locator('[data-editorial-credit] a[href="/about/"]'),
-  ).toBeVisible();
-  await expect(
-    page.locator('[data-editorial-credit] a[href="/articles/editorial-policy/"]'),
+    credit.locator('a[href="/articles/editorial-policy/"]'),
   ).toBeVisible();
 });
