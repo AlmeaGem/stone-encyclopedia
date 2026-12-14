@@ -86,6 +86,9 @@ const schema = {
       <p class="eyebrow">{article.category} / FIELD NOTES</p>
       <ArticleTitle title={article.title} level="h1" />
       <p class="lead">{article.description}</p>
+      <p class="quiet-note" data-editorial-credit>
+        情報提供：<a href={pathTo('about/')}>ALMÉA GEM</a>
+      </p>
       <p class="updated">
         更新日 <time datetime={article.updatedAt}>{article.updatedAt}</time>
       </p>
