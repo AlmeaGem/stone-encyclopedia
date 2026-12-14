@@ -305,8 +305,12 @@ const page = pages[Astro.params.legal as keyof typeof pages];
           <Prose
             text="掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。"
           />
-          <p><a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a></p>
-          <p><a href={pathTo('contact/')}>運営情報・お問い合わせ</a></p>
+          <p>
+            <a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a>
+          </p>
+          <p>
+            <a href={pathTo('contact/')}>運営情報・お問い合わせ</a>
+          </p>
         </section>
       )}
     </article>
