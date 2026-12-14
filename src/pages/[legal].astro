@@ -302,13 +302,11 @@ const page = pages[Astro.params.legal as keyof typeof pages];
         <section>
           <h2>運営元とお問い合わせ</h2>
           <p>情報提供・サイト運営：ALMÉA GEM</p>
-          <Prose text="掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。" />
-          <p>
-            <a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a>
-          </p>
-          <p>
-            <a href={pathTo('contact/')}>運営情報・お問い合わせ</a>
-          </p>
+          <Prose
+            text="掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。"
+          />
+          <p><a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a></p>
+          <p><a href={pathTo('contact/')}>運営情報・お問い合わせ</a></p>
         </section>
       )}
     </article>
