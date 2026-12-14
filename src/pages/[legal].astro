@@ -2,7 +2,7 @@
 import Prose from '../components/Prose.astro';
 import Page from '../layouts/Page.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { launched, canonical } from '../lib/urls';
+import { launched, canonical, pathTo } from '../lib/urls';
 const salesEnabled =
   launched &&
   import.meta.env.PUBLIC_SPECIAL_STONES_SALES_ENABLED === 'true' &&
@@ -14,13 +14,13 @@ const pages: Record<
 > = {
   about: {
     title: 'この図鑑について',
-    intro: 'あなたの願いに寄り添う、パワーストーンとの出会いを。',
+    intro: '天然石の性質、選び方、伝承を分けて紹介するALMÉA GEMの無料図鑑です。',
     sections: [
       [
         'ALMÉA GEMが届ける天然石図鑑',
         [
           'ALMÉA GEMは、天然石の美しさと、一つひとつの石に込められてきた意味や物語を大切にしています。',
-          'この図鑑では、212種類の天然石や宝石について、それぞれの特徴、色彩、伝承、スピリチュアルな意味などをご紹介しています。',
+          'この図鑑では、212項目の天然石・宝石・流通名・結晶の形状について、それぞれの特徴、色彩、伝承、スピリチュアルな意味などをご紹介しています。',
           '恋愛、金運、仕事、願望成就など、ご自身の願いや直感に寄り添う石を見つけるきっかけになれば幸いです。',
         ],
       ],
@@ -33,9 +33,16 @@ const pages: Record<
         ],
       ],
       [
+        '情報の出典と制作方法',
+        [
+          '鉱物名・組成・硬度・処理などは、各石の解説と参考文献をご確認ください。流通名だけでは鉱物種を特定できない場合があり、確認できない性質は断定しません。',
+          '文章の整理や画像制作には生成AIを活用する場合があります。伝承上の意味は科学的事実や鑑別結果と区別してお読みください。',
+        ],
+      ],
+      [
         '掲載画像について',
         [
-          '当図鑑では、天然石の特徴をより分かりやすくお伝えするため、イメージ画像を使用している場合があります。',
+          '当図鑑には、石の特徴を表現した生成AIによるイメージ画像や参考画像を掲載しています。これらは特定の実物や販売商品を撮影した写真ではありません。',
           '画像は参考としてご覧いただき、実際の天然石をお選びになる際には、色合いや模様、品質などを個別にご確認ください。',
         ],
       ],
@@ -291,6 +298,14 @@ const page = pages[Astro.params.legal as keyof typeof pages];
           )}
         </section>
       ))}
+      {Astro.params.legal === 'about' && (
+        <section>
+          <h2>運営元とお問い合わせ</h2>
+          <p>情報提供・サイト運営：ALMÉA GEM</p>
+          <p>掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。</p>
+          <p><a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a> · <a href={pathTo('contact/')}>運営情報・お問い合わせ</a></p>
+        </section>
+      )}
     </article>
   </div>
 </Page>
