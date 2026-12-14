@@ -46,6 +46,13 @@ const pages: Record<
           '画像は参考としてご覧いただき、実際の天然石をお選びになる際には、色合いや模様、品質などを個別にご確認ください。',
         ],
       ],
+      [
+        '運営元とお問い合わせ',
+        [
+          '情報提供・サイト運営：ALMÉA GEM',
+          '掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。',
+        ],
+      ],
     ],
   },
   terms: {
@@ -270,6 +277,13 @@ export function getStaticPaths() {
   );
 }
 const page = pages[Astro.params.legal as keyof typeof pages];
+const aboutLinks =
+  Astro.params.legal === 'about'
+    ? [
+        [pathTo('articles/editorial-policy/'), '図鑑の編集方針'],
+        [pathTo('contact/'), '運営情報・お問い合わせ'],
+      ]
+    : [];
 ---
 
 <Page
@@ -298,15 +312,11 @@ const page = pages[Astro.params.legal as keyof typeof pages];
           )}
         </section>
       ))}
-      {Astro.params.legal === 'about' && (
-        <section>
-          <h2>運営元とお問い合わせ</h2>
-          <p>情報提供・サイト運営：ALMÉA GEM</p>
-          <p>掲載情報についてのご意見や訂正のご連絡を受け付けています。該当ページのURLと具体的な内容をお知らせください。</p>
-          <p><a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a></p>
-          <p><a href={pathTo('contact/')}>運営情報・お問い合わせ</a></p>
-        </section>
-      )}
+      {aboutLinks.map(([href, label]) => (
+        <p>
+          <a href={href}>{label}</a>
+        </p>
+      ))}
     </article>
   </div>
 </Page>
