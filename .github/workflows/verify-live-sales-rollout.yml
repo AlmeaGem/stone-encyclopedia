@@ -289,3 +289,72 @@ jobs:
           assert '購入・月額会員の受付は準備中です。' not in html
           print('Existing member sales flag: true; previous catalog pending message absent; no transaction performed')
           PY
+      - name: Verify deployed editorial transparency (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import os, re, xml.etree.ElementTree as ET
+          base = 'https://almeagem.com/'
+          nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          def get(path):
+              url = base + path
+              req = Request(url + '?editorial_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              with urlopen(req, timeout=20) as response:
+                  assert response.status == 200 and response.geturl().split('?')[0] == url, path
+                  return response.read().decode('utf-8')
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__()
+                  self.main = False
+                  self.credit = False
+                  self.parts = []
+                  self.links = set()
+                  self.credit_links = set()
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'main':
+                      self.main = True
+                  if tag == 'p' and 'data-editorial-credit' in a:
+                      self.credit = True
+                  if self.main and tag == 'a' and a.get('href'):
+                      self.links.add(a['href'])
+                      if self.credit:
+                          self.credit_links.add(a['href'])
+              def handle_data(self, data):
+                  if self.main:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'main':
+                      self.main = False
+                  if tag == 'p':
+                      self.credit = False
+              def contains(self, *phrases):
+                  normalized = re.sub(r'\s+', '', ''.join(self.parts))
+                  for phrase in phrases:
+                      assert re.sub(r'\s+', '', phrase) in normalized, phrase
+          about = Page(get('about/'))
+          about.contains('生成AIによるイメージ画像や参考画像', '個々の石の鑑別には使用できません', '情報の出典と制作方法', '情報提供・サイト運営：ALMÉA GEM', '訂正のご連絡')
+          assert {'/articles/editorial-policy/', '/contact/'} <= about.links
+          print('About: image disclosure, source policy, identification limits, operator and correction links verified')
+          policy = Page(get('articles/editorial-policy/'))
+          policy.contains('生成AIによる画像は実物写真ではなく', '無料紹介と有料本編', '情報提供：ALMÉA GEM')
+          assert '/about/' in policy.credit_links
+          print('Editorial policy: AI image distinction, free/paid separation, source credit verified')
+          for slug in ['sapphire', 'rose-quartz', 'iolite']:
+              stone = Page(get('stones/' + slug + '/'))
+              stone.contains('情報提供：ALMÉA GEM')
+              assert {'/about/', '/articles/editorial-policy/'} <= stone.credit_links, (slug, stone.credit_links)
+              print('Stone:', slug, 'operator and policy credit verified')
+          get('contact/')
+          urls = [e.text for e in ET.fromstring(get('sitemap.xml')).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(urls) == len(set(urls)) == 259
+          assert {base + 'about/', base + 'articles/editorial-policy/'} <= set(urls)
+          assert not any(u.startswith(base + p) for u in urls for p in ['members/', 'api/', 'special-stones/chapter-twelve/'])
+          assert 'const ALMEA_SALES_ENABLED = true;' in get('__special-members__/app.js')
+          assert '購入・月額会員の受付は準備中です。' not in get('special-stones/')
+          print('Sitemap: 259 unique URLs; excluded routes absent; member sales flag remains enabled; GET requests only')
+          PY
