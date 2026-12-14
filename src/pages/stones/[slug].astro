@@ -138,6 +138,7 @@ const schema = {
         </span>
         <h1 class:list={{ 'editorial-long-name': !!editorial && stone.name.length >= 10 }}>{stone.name}</h1>
         <p class="manuscript-catchphrase">{manuscript.catchphrase}</p>
+        <p class="quiet-note" data-editorial-credit>情報提供：<a href={pathTo('about/')}>ALMÉA GEM</a> · <a href={pathTo('articles/editorial-policy/')}>図鑑の編集方針</a></p>
         <LibraryControls id={stone.id} name={stone.name} />
         <p class="library-status" data-library-notice role="status" hidden></p>
         <a class="library-detail-link" href={pathTo('library/')}>
