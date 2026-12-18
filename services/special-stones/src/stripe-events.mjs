@@ -14,8 +14,10 @@ export async function processStripeEvent(event, { stripe, db }, config) {
       event.livemode === (config.livemode === true) &&
       /^evt_[A-Za-z0-9]+$/.test(event.id),
   );
-  const singleAmount = config.livemode === true ? 180 : 150;
-  const monthlyAmount = config.livemode === true ? 620 : 580;
+  const currentPrices =
+    config.livemode === true || config.testPriceSet === 'current';
+  const singleAmount = currentPrices ? 180 : 150;
+  const monthlyAmount = currentPrices ? 620 : 580;
   // A narrowly scoped, Stripe-signed, non-payment release probe. It runs only
   // while new sales are closed and cannot create orders or grant access.
   if (

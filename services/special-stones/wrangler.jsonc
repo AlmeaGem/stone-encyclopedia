@@ -8,14 +8,15 @@
   "preview_urls": false,
   "vars": {
     "SPECIAL_STONES_TEST_ONLY": "true",
+    "SPECIAL_STONES_TEST_PRICE_SET": "current",
     "SUPABASE_TEST_PRIVATE_BUCKET": "special-stones-test-private",
     "SPECIAL_STONES_PUBLIC_ORIGIN": "https://almea-special-stones-test.almeagem.workers.dev",
     "SPECIAL_STONES_TEST_RETURN_URL": "https://almea-special-stones-test.almeagem.workers.dev/",
     "SUPABASE_TEST_URL": "https://rsjxnobjrrcxlmxxfqlq.supabase.co",
     "SUPABASE_TEST_PROJECT_REF": "rsjxnobjrrcxlmxxfqlq",
     "SUPABASE_APPROVED_TEST_PROJECT_REF": "rsjxnobjrrcxlmxxfqlq",
-    "STRIPE_TEST_SINGLE_PRICE_ID": "price_1UdfnmD1dZuoT6Ah5Q9XqBwO",
-    "STRIPE_TEST_MONTHLY_PRICE_ID": "price_1UdfviD1dZuoT6AhRzCHVH9C",
+    "STRIPE_TEST_SINGLE_PRICE_ID": "price_1UlRY7D1dZuoT6AhHAEcsiYt",
+    "STRIPE_TEST_MONTHLY_PRICE_ID": "price_1UlRY9D1dZuoT6AhOO5mx0sW",
   },
   "observability": { "enabled": false },
 }
