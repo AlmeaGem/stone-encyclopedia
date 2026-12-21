@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import entries from '../../src/content/stone-answers.json';
 
-test('public answers show their source and valid navigation', async ({ page }) => {
+test('public answers show their source and valid navigation', async ({
+  page,
+}) => {
   for (const entry of entries) {
     await page.goto(`/stones/${entry.slug}/`);
     const answers = page.locator('.stone-answers');
@@ -20,7 +22,9 @@ test('public answers show their source and valid navigation', async ({ page }) =
         ).toBeVisible();
     }
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
     ).toBe(true);
   }
   await page.goto('/stones/obsidian/');
