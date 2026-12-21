@@ -9,7 +9,10 @@ const entry = entries.find((item) => item.slug === slug);
 ---
 
 {entry && (
-  <section class="stone-answers detail-section" aria-labelledby="stone-answers-title">
+  <section
+    class="stone-answers detail-section"
+    aria-labelledby="stone-answers-title"
+  >
     <p class="eyebrow">QUICK ANSWERS</p>
     <h2 id="stone-answers-title">よくある質問</h2>
     {entry.answers.map((item) => (
@@ -19,13 +22,21 @@ const entry = entries.find((item) => item.slug === slug);
         <p>{item.answer}</p>
         {item.source && (
           <p class="answer-source">
-            参考資料：<a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.label} ↗</a>
+            参考資料：<a
+              href={item.source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.source.label} ↗
+            </a>
           </p>
         )}
         {item.links.length > 0 && (
           <ul class="answer-links">
             {item.links.map((link) => (
-              <li><a href={pathTo(link.path)}>{link.label} ↗</a></li>
+              <li>
+                <a href={pathTo(link.path)}>{link.label} ↗</a>
+              </li>
             ))}
           </ul>
         )}
@@ -47,7 +58,8 @@ const entry = entries.find((item) => item.slug === slug);
     padding-top: 18px;
     border-top: 1px solid #e4d8cf;
   }
-  .answer-basis, .answer-source {
+  .answer-basis,
+  .answer-source {
     font-size: 0.82rem;
     color: #705c45;
   }
