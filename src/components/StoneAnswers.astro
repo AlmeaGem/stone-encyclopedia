@@ -22,11 +22,8 @@ const entry = entries.find((item) => item.slug === slug);
         <p>{item.answer}</p>
         {item.source && (
           <p class="answer-source">
-            参考資料：<a
-              href={item.source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            参考資料：
+            <a href={item.source.url} target="_blank" rel="noopener noreferrer">
               {item.source.label} ↗
             </a>
           </p>
