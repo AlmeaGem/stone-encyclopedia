@@ -22,11 +22,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - name: Print exact StoneAnswers formatter diff on lint failure
-        if: failure()
-        run: |
-          npx --no-install prettier src/components/StoneAnswers.astro > /tmp/stone-answers.formatted.astro
-          diff -u src/components/StoneAnswers.astro /tmp/stone-answers.formatted.astro || true
       - run: npm run validate
       - run: npm test
       - run: npm run build
