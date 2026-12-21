@@ -61,7 +61,11 @@ export function readConfig(env = process.env) {
   const bucket = required(env, 'SUPABASE_TEST_PRIVATE_BUCKET');
   if (bucket !== 'special-stones-test-private')
     throw new Error('Test private bucket required');
+  const testPriceSet = env.SPECIAL_STONES_TEST_PRICE_SET || 'legacy';
+  if (!['legacy', 'current'].includes(testPriceSet))
+    throw new Error('Invalid test price set');
   return Object.freeze({
+    testPriceSet,
     stripeSecret,
     stripeWebhook,
     supabaseUrl: supabaseUrl.origin,
