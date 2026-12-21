@@ -1,0 +1,450 @@
+name: Inspect live sales rollout without transactions
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-live-sales-rollout.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect production frontend and protected endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://almeagem.com
+          query="?release_probe=${GITHUB_SHA}"
+          script=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/__special-members__/app.js$query")
+          if grep -Fq 'const ALMEA_SALES_ENABLED = true;' <<< "$script"; then
+            echo 'Member UI sales flag: true'
+          elif grep -Fq 'const ALMEA_SALES_ENABLED = false;' <<< "$script"; then
+            echo 'Member UI sales flag: false'
+          else
+            echo 'Unknown member sales flag' >&2
+            exit 1
+          fi
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/special-stones/$query" -o /tmp/catalog.html
+          if grep -Fq '購入・月額会員の受付は準備中です。' /tmp/catalog.html; then
+            echo 'Public catalog: sales pending'
+          else
+            echo 'Public catalog: pending message absent (not proof of checkout availability)'
+          fi
+          webhook=$(curl -sS --max-time 20 -o /tmp/webhook.json -w '%{http_code}' -X POST "$base/api/stripe/webhook" -H 'Content-Type: application/json' -d '{}')
+          echo "Unsigned webhook HTTP $webhook"
+          test "$webhook" = 400
+          jq -e '.error == "Invalid webhook"' /tmp/webhook.json >/dev/null
+          checkout=$(curl -sS --max-time 20 -o /tmp/checkout.json -w '%{http_code}' -X POST "$base/api/checkout" -H 'Content-Type: application/json' -H "Origin: $base" -d '{}')
+          echo "Unauthenticated checkout HTTP $checkout"
+          if [ "$checkout" = 503 ]; then
+            jq -e '.error == "Billing unavailable"' /tmp/checkout.json >/dev/null
+          else
+            test "$checkout" = 401
+          fi
+          for chapter in one two three four five six seven eight nine ten eleven twelve; do
+            status=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$base/api/articles/chapter-$chapter")
+            echo "Unauthenticated chapter-$chapter HTTP $status"
+            test "$status" = 401 || test "$status" = 403 || test "$status" = 404
+          done
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/$query" -o /tmp/home.html
+          if grep -Fq 'パワーストーンアイテムを手がける' /tmp/home.html; then
+            echo 'Homepage copy: old sales claim remains' >&2
+            exit 1
+          fi
+          grep -Fq '石の個性と意味を知り、あなたの願いに寄り添う一粒を。' /tmp/home.html
+          echo 'Homepage copy: requested sales claim absent; remaining hero copy present'
+          echo 'Read-only rollout inspection complete; no real checkout or payment performed.'
+          curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/sitemap.xml$query" -o /tmp/sitemap.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('/tmp/sitemap.xml').getroot()
+          urls = [e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          base = 'https://almeagem.com/'
+          chapters = 'one two three four five six seven eight nine ten eleven'.split()
+          targets = [base + 'premium/', base + 'special-stones/'] + [base + 'special-stones/chapter-' + n + '/' for n in chapters]
+          print('SEO discovery inventory:', len(urls), 'URLs')
+          print('Public premium and chapter preview URLs in sitemap:', sum(t in urls for t in targets), '/ 13')
+          assert len(urls) == len(set(urls))
+          assert all(u.startswith(base) for u in urls)
+          assert not any(u.startswith(base + 'members/') or u.startswith(base + 'api/') or u == base + 'special-stones/chapter-twelve/' for u in urls)
+          print('Excluded member/API and unpublished chapter routes: absent')
+          if len(urls) == 259:
+              assert all(t in urls for t in targets)
+              assert base + 'find-your-stone/' not in urls
+              print('SEO phase one sitemap verified')
+          else:
+              print('SEO phase one sitemap not yet confirmed')
+          PY
+          for route in premium/ special-stones/ special-stones/chapter-one/ special-stones/chapter-eleven/; do
+            curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$base/$route$query" -o /tmp/seo-page.html
+            if grep -Fq 'name="robots" content="index,follow"' /tmp/seo-page.html; then
+              echo "SEO page indexable: $route"
+            else
+              echo "SEO page not yet indexable: $route"
+            fi
+            grep -Fq "rel=\"canonical\" href=\"$base/$route\"" /tmp/seo-page.html
+          done
+      - name: Verify public homepage Search Console tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://almeagem.com/?gsc_probe=${GITHUB_SHA}" -o /tmp/gsc-home.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.head = False
+                  self.values = set()
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'head':
+                      self.head = True
+                  a = dict(attrs)
+                  if self.head and tag == 'meta' and a.get('name') == 'google-site-verification':
+                      self.values.add(a.get('content'))
+              def handle_endtag(self, tag):
+                  if tag == 'head':
+                      self.head = False
+          p = Parser()
+          with open('/tmp/gsc-home.html', encoding='utf-8') as f:
+              p.feed(f.read())
+          old = 'hw2QWSWdIHb4gpg7uLxUUac63WQYpq-NNjg34SV8SK4' in p.values
+          new = 'czUnlXKjh7CnsJ7252hDFvBT056iuiYW46rtL3UBElQ' in p.values
+          print('Production homepage old Search Console tag:', old)
+          print('Production homepage new Search Console tag:', new)
+          assert old and new, 'Production verification tags not yet confirmed'
+          PY
+      - name: Verify deployed stone-specific search metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import json, os
+          class Head(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_head = False
+                  self.in_title = False
+                  self.title = ''
+                  self.description = None
+                  self.canonical = None
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'head':
+                      self.in_head = True
+                  if self.in_head and tag == 'title':
+                      self.in_title = True
+                  if self.in_head and tag == 'meta' and a.get('name') == 'description':
+                      self.description = a.get('content')
+                  if self.in_head and tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+              def handle_endtag(self, tag):
+                  if tag == 'title':
+                      self.in_title = False
+                  if tag == 'head':
+                      self.in_head = False
+              def handle_data(self, data):
+                  if self.in_title:
+                      self.title += data
+          samples = json.loads('''[["obsidian","オブシディアン","Obsidian","シリカに富む天然ガラス。独立した鉱物種ではない"],["rose-quartz","ローズクォーツ","Rose Quartz","石英の淡桃色の塊状変種。色は微細なケイ酸塩繊維状内包物等に関連"],["pink-sapphire","ピンクサファイア","Pink Sapphire","桃色のコランダム（鋼玉）宝石変種。微量クロムなどで発色"],["new-jade","ニュージェイド","New Jade","主にサーペンティン系素材の流通名"]]''')
+          titles, descriptions, failures = set(), set(), []
+          for slug, name, english, mineral in samples:
+              url = 'https://almeagem.com/stones/' + slug + '/'
+              nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+              req = Request(url + '?seo_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              try:
+                  with urlopen(req, timeout=20) as response:
+                      p = Head()
+                      p.feed(response.read().decode('utf-8'))
+                      print(slug, 'HTTP', response.status, 'cache:', response.headers.get('CF-Cache-Status'), 'age:', response.headers.get('Age'), 'etag:', response.headers.get('ETag'), 'final URL:', response.geturl())
+                  checks = {
+                      'title': p.title == name + 'の意味・特徴・選び方 | 天然石・パワーストーン大図鑑',
+                      'description': bool(p.description and english in p.description and mineral in p.description and '伝承や象徴的な意味' in p.description),
+                      'canonical': p.canonical == url,
+                  }
+                  print(slug, 'actual title:', repr(p.title), 'actual description:', repr(p.description), 'checks:', checks)
+                  if not all(checks.values()):
+                      failures.append(slug)
+                  titles.add(p.title)
+                  descriptions.add(p.description)
+              except Exception as e:
+                  print(slug, 'request failed:', type(e).__name__, str(e))
+                  failures.append(slug)
+          print('Production stone metadata sample verification:', len(samples) - len(failures), '/', len(samples))
+          assert not failures, 'Unconfirmed production pages: ' + ', '.join(failures)
+          assert len(titles) == len(descriptions) == len(samples)
+          PY
+      - name: Verify deployed public chapter discovery (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import json, os, xml.etree.ElementTree as ET
+          base = 'https://almeagem.com/'
+          nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          def get(path):
+              url = base + path
+              req = Request(url + '?discovery_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              with urlopen(req, timeout=20) as response:
+                  assert response.status == 200
+                  assert response.geturl().split('?')[0] == url
+                  return response.read().decode('utf-8')
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__()
+                  self.sections = []
+                  self.links = {'related-chapter-title': set(), 'related-stones': set(), 'references': set()}
+                  self.schemas = []
+                  self.script = None
+                  self.robots = None
+                  self.canonical = None
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'section':
+                      self.sections.append(a.get('aria-labelledby') or a.get('id'))
+                  if tag == 'a' and a.get('href'):
+                      for section in self.sections:
+                          if section in self.links:
+                              self.links[section].add(a['href'])
+                  if tag == 'script' and a.get('type') == 'application/ld+json':
+                      self.script = ''
+                  if tag == 'meta' and a.get('name') == 'robots':
+                      self.robots = a.get('content')
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+              def handle_data(self, data):
+                  if self.script is not None:
+                      self.script += data
+              def handle_endtag(self, tag):
+                  if tag == 'section' and self.sections:
+                      self.sections.pop()
+                  if tag == 'script' and self.script is not None:
+                      self.schemas.append(json.loads(self.script))
+                      self.script = None
+              def schema(self, kind):
+                  return next(s for s in self.schemas if s.get('@type') == kind)
+          def page(path):
+              p = Page(get(path))
+              assert p.robots == 'index,follow', (path, p.robots)
+              assert p.canonical == base + path, (path, p.canonical)
+              return p
+          chapters = 'one two three four five six seven eight nine ten eleven'.split()
+          chapter_paths = {'special-stones/chapter-' + name + '/' for name in chapters}
+          root = ET.fromstring(get('sitemap.xml'))
+          urls = [e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(urls) == len(set(urls)) == 259
+          assert all(u.startswith(base) for u in urls)
+          assert {base + p for p in chapter_paths | {'premium/', 'special-stones/'}} <= set(urls)
+          assert not any(u.startswith(base + p) for u in urls for p in ['members/', 'api/', 'special-stones/chapter-twelve/'])
+          print('Sitemap: 259 unique public URLs; all 13 premium/preview URLs; excluded routes absent')
+          samples = {
+              'sapphire': {'one', 'nine'},
+              'rose-quartz': {'four'},
+              'iolite': {'five', 'ten', 'eleven'},
+          }
+          chapter_samples = {}
+          citation_count = 0
+          for slug, names in samples.items():
+              p = page('stones/' + slug + '/')
+              expected = {'/special-stones/chapter-' + name + '/' for name in names}
+              assert p.links['related-chapter-title'] == expected, (slug, p.links['related-chapter-title'])
+              article = p.schema('Article')
+              assert article['publisher']['url'] == article['author']['url'] == base
+              assert article['isAccessibleForFree'] is True
+              citations = set(article.get('citation', []))
+              assert citations <= p.links['references'], (slug, citations - p.links['references'])
+              citation_count += len(citations)
+              for name in names:
+                  chapter_samples.setdefault(name, set()).add('/stones/' + slug + '/')
+              print('Stone:', slug, 'chapter links:', len(expected), 'visible citations:', len(citations))
+          assert citation_count > 0
+          for name, expected in sorted(chapter_samples.items()):
+              p = page('special-stones/chapter-' + name + '/')
+              assert expected <= p.links['related-stones'], (name, p.links['related-stones'])
+              assert all(base + link.lstrip('/') in urls for link in p.links['related-stones'])
+              if name == 'one':
+                  assert p.links['related-stones'] == {'/stones/sapphire/', '/stones/ruby/', '/stones/emerald/'}
+              print('Chapter:', name, 'public stone links:', len(p.links['related-stones']))
+          html = get('special-stones/')
+          p = Page(html)
+          assert p.robots == 'index,follow' and p.canonical == base + 'special-stones/'
+          collection = p.schema('CollectionPage')
+          assert collection['url'] == base + 'special-stones/'
+          assert collection['publisher']['url'] == base
+          items = collection['mainEntity']
+          assert items['@type'] == 'ItemList'
+          entries = items['itemListElement']
+          assert len(entries) == 11
+          assert [e['position'] for e in entries] == list(range(1, 12))
+          assert [e['url'] for e in entries] == [base + 'special-stones/chapter-' + name + '/' for name in chapters]
+          print('Collection schema: 11 ordered public chapters')
+          assert 'const ALMEA_SALES_ENABLED = true;' in get('__special-members__/app.js')
+          assert '購入・月額会員の受付は準備中です。' not in html
+          print('Existing member sales flag: true; previous catalog pending message absent; no transaction performed')
+          PY
+      - name: Verify deployed editorial transparency (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import os, re, xml.etree.ElementTree as ET
+          base = 'https://almeagem.com/'
+          nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          def get(path):
+              url = base + path
+              req = Request(url + '?editorial_probe=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'ALMEA-release-readonly-check'})
+              with urlopen(req, timeout=20) as response:
+                  assert response.status == 200 and response.geturl().split('?')[0] == url, path
+                  return response.read().decode('utf-8')
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__()
+                  self.main = False
+                  self.credit = False
+                  self.parts = []
+                  self.links = set()
+                  self.credit_links = set()
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'main':
+                      self.main = True
+                  if tag == 'p' and 'data-editorial-credit' in a:
+                      self.credit = True
+                  if self.main and tag == 'a' and a.get('href'):
+                      self.links.add(a['href'])
+                      if self.credit:
+                          self.credit_links.add(a['href'])
+              def handle_data(self, data):
+                  if self.main:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'main':
+                      self.main = False
+                  if tag == 'p':
+                      self.credit = False
+              def contains(self, *phrases):
+                  normalized = re.sub(r'\s+', '', ''.join(self.parts))
+                  for phrase in phrases:
+                      assert re.sub(r'\s+', '', phrase) in normalized, phrase
+          about = Page(get('about/'))
+          about.contains('生成AIによるイメージ画像や参考画像', '個々の石の鑑別には使用できません', '情報の出典と制作方法', '情報提供・サイト運営：ALMÉA GEM', '訂正のご連絡')
+          assert {'/articles/editorial-policy/', '/contact/'} <= about.links
+          print('About: image disclosure, source policy, identification limits, operator and correction links verified')
+          policy = Page(get('articles/editorial-policy/'))
+          policy.contains('生成AIによる画像は実物写真ではなく', '無料紹介と有料本編', '情報提供：ALMÉA GEM')
+          assert '/about/' in policy.credit_links
+          print('Editorial policy: AI image distinction, free/paid separation, source credit verified')
+          for slug in ['sapphire', 'rose-quartz', 'iolite']:
+              stone = Page(get('stones/' + slug + '/'))
+              stone.contains('情報提供：ALMÉA GEM')
+              assert {'/about/', '/articles/editorial-policy/'} <= stone.credit_links, (slug, stone.credit_links)
+              print('Stone:', slug, 'operator and policy credit verified')
+          get('contact/')
+          urls = [e.text for e in ET.fromstring(get('sitemap.xml')).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(urls) == len(set(urls)) == 259
+          assert {base + 'about/', base + 'articles/editorial-policy/'} <= set(urls)
+          assert not any(u.startswith(base + p) for u in urls for p in ['members/', 'api/', 'special-stones/chapter-twelve/'])
+          assert 'const ALMEA_SALES_ENABLED = true;' in get('__special-members__/app.js')
+          assert '購入・月額会員の受付は準備中です。' not in get('special-stones/')
+          print('Sitemap: 259 unique URLs; excluded routes absent; member sales flag remains enabled; GET requests only')
+          PY
+      - name: Inspect public crawler access and answer rollout (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.robotparser, urllib.error
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          import xml.etree.ElementTree as ET
+          base = 'https://almeagem.com/'
+          nonce = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          def get(path, agent='ALMEA-release-readonly-check', cache_bust=True):
+              url = base + path + ('?aeo_probe=' + nonce if cache_bust else '')
+              req = Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': agent})
+              try:
+                  with urlopen(req, timeout=15) as res:
+                      return res.status, res.read().decode('utf-8', errors='replace'), res.headers.get('X-Robots-Tag', ''), res.geturl()
+              except urllib.error.HTTPError as e:
+                  return e.code, '', e.headers.get('X-Robots-Tag', ''), e.geturl()
+          status, robots, header, final = get('robots.txt', cache_bust=False)
+          assert status == 200 and final == base + 'robots.txt', 'robots.txt not verified'
+          assert '<html' not in robots.lower(), 'unexpected robots response'
+          rp = urllib.robotparser.RobotFileParser()
+          rp.parse(robots.splitlines())
+          agents = ['Googlebot', 'OAI-SearchBot']
+          for agent in agents:
+              print('robots.txt public home allow for', agent, ':', rp.can_fetch(agent, base))
+              print('robots.txt public stone allow for', agent, ':', rp.can_fetch(agent, base + 'stones/rose-quartz/'))
+          print('GPTBot policy observed (not changed):', rp.can_fetch('GPTBot', base))
+          # These requests use only sample user-agent strings, not verified crawler IPs.
+          for agent in agents:
+              for path in ['', 'stones/rose-quartz/']:
+                  code, body, xrobots, final = get(path, agent, cache_bust=False)
+                  print('Sample user-agent:', agent, 'path:', path or '/', 'HTTP:', code, 'X-Robots-Tag:', xrobots or '(none)', 'final:', final)
+                  if code != 200 or 'noindex' in xrobots.lower() or 'cf-chl' in body[:4000].lower():
+                      print('Potential crawler access issue; inspect Cloudflare WAF and actual crawler logs')
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__()
+                  self.sections = []
+                  self.parts = []
+                  self.links = set()
+                  self.robots = None
+                  self.canonical = None
+                  self.found = False
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'section':
+                      self.sections.append(a.get('aria-labelledby'))
+                      if a.get('aria-labelledby') == 'stone-answers-title':
+                          self.found = True
+                  if 'stone-answers-title' in self.sections and tag == 'a' and a.get('href'):
+                      self.links.add(a['href'])
+                  if tag == 'meta' and a.get('name') == 'robots':
+                      self.robots = a.get('content')
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+              def handle_endtag(self, tag):
+                  if tag == 'section' and self.sections:
+                      self.sections.pop()
+              def handle_data(self, data):
+                  if 'stone-answers-title' in self.sections:
+                      self.parts.append(data)
+          expected = json.loads('''[{"slug":"rose-quartz","answers":[{"question":"ローズクォーツはどんな意味を持つ石ですか？","answer":"恋愛や愛情、絆、自己愛を象徴する石として紹介されています。色の濃さや価格によって恋愛への効果が強くなるという科学的な根拠はありません。","source":null,"links":["/wishes/love/"]},{"question":"ローズクォーツは水で洗えますか？","answer":"石そのものはぬるま湯と穏やかな石鹸で洗えます。超音波洗浄やスチーム洗浄は避け、ブレスレットの場合はゴムや金具の材質も確認してください。","source":"https://www.gia.edu/rose-quartz-care-cleaning","links":[]}]},{"slug":"amethyst","answers":[{"question":"アメジストは日光に当てても大丈夫ですか？","answer":"強い光に長時間さらすと退色する個体があります。急激な温度変化も割れの原因になるため、直射日光が続く場所や高温での保管は避けるのが無難です。","source":"https://www.gia.edu/amethyst-care-cleaning","links":[]},{"question":"アメジストとローズクォーツは同じ鉱物ですか？","answer":"どちらも石英の変種です。アメジストは紫色、ローズクォーツは桃色が代表的ですが、発色に関わる仕組みは異なります。石に重ねる伝承上の意味と鉱物としての性質は分けて考えます。","source":"https://www.gia.edu/amethyst-care-cleaning","links":["/stones/rose-quartz/"]}]},{"slug":"moonstone","answers":[{"question":"ムーンストーンは毎日身につけられますか？","answer":"身につけることはできますが、モース硬度は6〜6.5で、割れやすい方向があります。ぶつけやすい指輪や腕輪は特に注意し、強い衝撃を避けてください。","source":"https://www.gia.edu/moonstone-care-cleaning","links":[]},{"question":"ムーンストーンの青白い光は何ですか？","answer":"長石内部の微細な層によって光が散乱して見えるアデュラレッセンスが代表的です。光の色だけで鉱物種を確定することはできず、レインボームーンストーンという流通名にも注意が必要です。","source":null,"links":["/stones/labradorite/","/special-stones/chapter-eleven/"]}]},{"slug":"sapphire","answers":[{"question":"サファイアとルビーは同じ鉱物ですか？","answer":"どちらもコランダム（酸化アルミニウム）の宝石です。赤色でルビーに該当するものをルビー、それ以外の宝石質コランダムをサファイアと呼びます。青以外にも桃色や黄色などがあります。","source":"https://www.gia.edu/sapphire-description","links":["/stones/ruby/","/stones/pink-sapphire/"]},{"question":"サファイアの意味や選び方は？","answer":"誠実さや知恵、仕事・成功などの象徴として親しまれています。選ぶ際には色の好み、透明感、処理の表示を確認し、価格や希少性を願いが叶う強さと同一視しないことが大切です。","source":null,"links":["/special-stones/chapter-one/"]}]},{"slug":"moldavite","answers":[{"question":"モルダバイトは隕石そのものですか？","answer":"いいえ。約1470万年前の隕石衝突で地球側の岩石が溶けて固まった天然の衝突ガラス（テクタイト）です。隕石そのものとは成り立ちが異なります。","source":"https://www.gia.edu/gems-gemology/summer-2021-labnotes-imitation-moldavite","links":["/stones/tektite/"]},{"question":"モルダバイトの本物と偽物は見た目で分かりますか？","answer":"写真や表面の凹凸だけでは断定できません。人工ガラスでも自然に似た表面模様を作れるため、高額品では信頼できる販売元の説明や鑑別情報を確認してください。","source":"https://www.gia.edu/gems-gemology/spring-2015-gemnews-moldavites-natural-fake","links":["/special-stones/chapter-two/"]}]},{"slug":"golden-rutilated-quartz","answers":[{"question":"ゴールデンルチルクォーツの金色の針は何ですか？","answer":"典型的なルチルクォーツでは、石英の内部に二酸化チタンの鉱物であるルチルの針状結晶が見えます。ただし金色の針状内包物がすべてルチルとは限らず、個体ごとの確認が必要です。","source":"https://www.gia.edu/gems-gemology/winter-2018-microworld-prismatic-rutile-in-quartz","links":[]},{"question":"ルチルの針が多いほど金運が上がりますか？","answer":"金運や繁栄を象徴する石として紹介されていますが、針の量や石の価格と収入の増加を結びつける科学的な根拠はありません。模様や透明感、予算などを基準に好みの一粒を選びましょう。","source":null,"links":["/special-stones/chapter-three/"]}]}]''')
+          verified = []
+          for entry in expected:
+              slug = entry['slug']
+              path = 'stones/' + slug + '/'
+              status, html, header, final = get(path)
+              assert status == 200 and final.split('?')[0] == base + path, (slug, status)
+              page = Page(html)
+              assert page.robots == 'index,follow' and page.canonical == base + path and 'noindex' not in header.lower(), slug
+              rendered = re.sub(r'\s+', '', ''.join(page.parts))
+              checks = []
+              for qa in entry['answers']:
+                  checks.append(all(re.sub(r'\s+', '', qa[k]) in rendered for k in ['question', 'answer']) and (not qa['source'] or qa['source'] in page.links) and set(qa['links']) <= page.links)
+              if page.found and all(checks):
+                  verified.append(slug)
+              print('AEO page:', slug, 'exact answers and links verified:', sum(checks), '/ 2')
+          print('AEO production rollout verified:', len(verified), '/ 6; partial count is NOT deployment success')
+          if len(verified) != 6:
+              print('PR114 content not fully deployed; repeat after merge and production deployment')
+          status, xml, header, final = get('sitemap.xml')
+          assert status == 200
+          urls = [e.text for e in ET.fromstring(xml).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(urls) == len(set(urls)) == 259
+          assert all(base + 'stones/' + e['slug'] + '/' in urls for e in expected)
+          print('Sitemap: 259 unique URLs, six target stone pages present')
+          PY
