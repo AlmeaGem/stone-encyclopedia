@@ -1,0 +1,70 @@
+---
+import entries from '../content/stone-answers.json';
+import { pathTo } from '../lib/urls';
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const entry = entries.find((item) => item.slug === slug);
+---
+
+{entry && (
+  <section
+    class="stone-answers detail-section"
+    aria-labelledby="stone-answers-title"
+  >
+    <p class="eyebrow">QUICK ANSWERS</p>
+    <h2 id="stone-answers-title">よくある質問</h2>
+    {entry.answers.map((item) => (
+      <div class="stone-answer">
+        <p class="answer-basis">{item.basis}</p>
+        <h3>{item.question}</h3>
+        <p>{item.answer}</p>
+        {item.source && (
+          <p class="answer-source">
+            参考資料：
+            <a href={item.source.url} target="_blank" rel="noopener noreferrer">
+              {item.source.label} ↗
+            </a>
+          </p>
+        )}
+        {item.links.length > 0 && (
+          <ul class="answer-links">
+            {item.links.map((link) => (
+              <li>
+                <a href={pathTo(link.path)}>{link.label} ↗</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </section>
+)}
+<style>
+  .stone-answers {
+    margin: 24px 0;
+    padding: 18px;
+    background: #fffdf9;
+    border: 1px solid #d8bfaf;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+  }
+  .stone-answer + .stone-answer {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #e4d8cf;
+  }
+  .answer-basis,
+  .answer-source {
+    font-size: 0.82rem;
+    color: #705c45;
+  }
+  .stone-answer h3 {
+    font-size: 1.1rem;
+    margin: 6px 0 8px;
+  }
+  .answer-links {
+    padding-inline-start: 1.2rem;
+  }
+</style>
