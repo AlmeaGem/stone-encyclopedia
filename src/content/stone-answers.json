@@ -1,0 +1,184 @@
+[
+  {
+    "slug": "rose-quartz",
+    "answers": [
+      {
+        "question": "ローズクォーツはどんな意味を持つ石ですか？",
+        "answer": "恋愛や愛情、絆、自己愛を象徴する石として紹介されています。色の濃さや価格によって恋愛への効果が強くなるという科学的な根拠はありません。",
+        "basis": "伝承・象徴",
+        "links": [
+          {
+            "label": "恋愛の願いから石を探す",
+            "path": "wishes/love/"
+          }
+        ]
+      },
+      {
+        "question": "ローズクォーツは水で洗えますか？",
+        "answer": "石そのものはぬるま湯と穏やかな石鹸で洗えます。超音波洗浄やスチーム洗浄は避け、ブレスレットの場合はゴムや金具の材質も確認してください。",
+        "basis": "宝石学・取り扱い",
+        "source": {
+          "label": "GIA：Rose Quartz Care and Cleaning",
+          "url": "https://www.gia.edu/rose-quartz-care-cleaning"
+        },
+        "links": []
+      }
+    ]
+  },
+  {
+    "slug": "amethyst",
+    "answers": [
+      {
+        "question": "アメジストは日光に当てても大丈夫ですか？",
+        "answer": "強い光に長時間さらすと退色する個体があります。急激な温度変化も割れの原因になるため、直射日光が続く場所や高温での保管は避けるのが無難です。",
+        "basis": "宝石学・取り扱い",
+        "source": {
+          "label": "GIA：Amethyst Care and Cleaning Guide",
+          "url": "https://www.gia.edu/amethyst-care-cleaning"
+        },
+        "links": []
+      },
+      {
+        "question": "アメジストとローズクォーツは同じ鉱物ですか？",
+        "answer": "どちらも石英の変種です。アメジストは紫色、ローズクォーツは桃色が代表的ですが、発色に関わる仕組みは異なります。石に重ねる伝承上の意味と鉱物としての性質は分けて考えます。",
+        "basis": "鉱物学・比較",
+        "source": {
+          "label": "GIA：Amethyst Care and Cleaning Guide",
+          "url": "https://www.gia.edu/amethyst-care-cleaning"
+        },
+        "links": [
+          {
+            "label": "ローズクォーツの図鑑",
+            "path": "stones/rose-quartz/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "moonstone",
+    "answers": [
+      {
+        "question": "ムーンストーンは毎日身につけられますか？",
+        "answer": "身につけることはできますが、モース硬度は6〜6.5で、割れやすい方向があります。ぶつけやすい指輪や腕輪は特に注意し、強い衝撃を避けてください。",
+        "basis": "宝石学・取り扱い",
+        "source": {
+          "label": "GIA：Moonstone Care and Cleaning Guide",
+          "url": "https://www.gia.edu/moonstone-care-cleaning"
+        },
+        "links": []
+      },
+      {
+        "question": "ムーンストーンの青白い光は何ですか？",
+        "answer": "長石内部の微細な層によって光が散乱して見えるアデュラレッセンスが代表的です。光の色だけで鉱物種を確定することはできず、レインボームーンストーンという流通名にも注意が必要です。",
+        "basis": "鉱物学・流通名",
+        "links": [
+          {
+            "label": "ラブラドライトとの比較に",
+            "path": "stones/labradorite/"
+          },
+          {
+            "label": "月と太陽の石の特集（無料紹介）",
+            "path": "special-stones/chapter-eleven/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "sapphire",
+    "answers": [
+      {
+        "question": "サファイアとルビーは同じ鉱物ですか？",
+        "answer": "どちらもコランダム（酸化アルミニウム）の宝石です。赤色でルビーに該当するものをルビー、それ以外の宝石質コランダムをサファイアと呼びます。青以外にも桃色や黄色などがあります。",
+        "basis": "宝石学・比較",
+        "source": {
+          "label": "GIA：Sapphire Description",
+          "url": "https://www.gia.edu/sapphire-description"
+        },
+        "links": [
+          {
+            "label": "ルビーの図鑑",
+            "path": "stones/ruby/"
+          },
+          {
+            "label": "ピンクサファイアの図鑑",
+            "path": "stones/pink-sapphire/"
+          }
+        ]
+      },
+      {
+        "question": "サファイアの意味や選び方は？",
+        "answer": "誠実さや知恵、仕事・成功などの象徴として親しまれています。選ぶ際には色の好み、透明感、処理の表示を確認し、価格や希少性を願いが叶う強さと同一視しないことが大切です。",
+        "basis": "伝承・石選び",
+        "links": [
+          {
+            "label": "三つの宝石の特集（無料紹介）",
+            "path": "special-stones/chapter-one/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "moldavite",
+    "answers": [
+      {
+        "question": "モルダバイトは隕石そのものですか？",
+        "answer": "いいえ。約1470万年前の隕石衝突で地球側の岩石が溶けて固まった天然の衝突ガラス（テクタイト）です。隕石そのものとは成り立ちが異なります。",
+        "basis": "鉱物学・成因",
+        "source": {
+          "label": "GIA：Imitation Moldavite",
+          "url": "https://www.gia.edu/gems-gemology/summer-2021-labnotes-imitation-moldavite"
+        },
+        "links": [
+          {
+            "label": "テクタイトの図鑑",
+            "path": "stones/tektite/"
+          }
+        ]
+      },
+      {
+        "question": "モルダバイトの本物と偽物は見た目で分かりますか？",
+        "answer": "写真や表面の凹凸だけでは断定できません。人工ガラスでも自然に似た表面模様を作れるため、高額品では信頼できる販売元の説明や鑑別情報を確認してください。",
+        "basis": "宝石学・鑑別",
+        "source": {
+          "label": "GIA：Moldavites: Natural Or Fake?",
+          "url": "https://www.gia.edu/gems-gemology/spring-2015-gemnews-moldavites-natural-fake"
+        },
+        "links": [
+          {
+            "label": "宇宙から届いた石の特集（無料紹介）",
+            "path": "special-stones/chapter-two/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "golden-rutilated-quartz",
+    "answers": [
+      {
+        "question": "ゴールデンルチルクォーツの金色の針は何ですか？",
+        "answer": "典型的なルチルクォーツでは、石英の内部に二酸化チタンの鉱物であるルチルの針状結晶が見えます。ただし金色の針状内包物がすべてルチルとは限らず、個体ごとの確認が必要です。",
+        "basis": "鉱物学・内包物",
+        "source": {
+          "label": "GIA：Prismatic Rutile in Quartz",
+          "url": "https://www.gia.edu/gems-gemology/winter-2018-microworld-prismatic-rutile-in-quartz"
+        },
+        "links": []
+      },
+      {
+        "question": "ルチルの針が多いほど金運が上がりますか？",
+        "answer": "金運や繁栄を象徴する石として紹介されていますが、針の量や石の価格と収入の増加を結びつける科学的な根拠はありません。模様や透明感、予算などを基準に好みの一粒を選びましょう。",
+        "basis": "伝承・石選び",
+        "links": [
+          {
+            "label": "金運・繁栄の特集（無料紹介）",
+            "path": "special-stones/chapter-three/"
+          }
+        ]
+      }
+    ]
+  }
+]
