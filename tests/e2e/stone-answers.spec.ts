@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import entries from '../../src/content/stone-answers.json';
+import entries from '../../src/content/stone-answers.json' with { type: 'json' };
 
 test('public answers show their source and valid navigation', async ({
   page,
