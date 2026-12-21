@@ -44,6 +44,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Card from '../../components/Card.astro';
 import Visual from '../../components/Visual.astro';
 import StoneNavigation from '../../components/StoneNavigation.astro';
+import StoneAnswers from '../../components/StoneAnswers.astro';
 import {
   stones,
   stoneById,
@@ -172,6 +173,7 @@ const schema = {
         {references.length > 0 && <a href="#references">参考文献・出典</a>}
       </aside>
       <div class="detail-body">
+        <StoneAnswers slug={stone.slug} />
         <div id="story" class="approved-story" data-manuscript-id={stone.id}>
           {guardian && (
             <section class="detail-section manuscript-section guardian-reference">
